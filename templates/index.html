@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,14 +9,31 @@
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
+
 <body>
-    <div class="background-animation"></div>
+    <div class="background-animation">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
     <div class="container">
+        <nav class="navbar">
+            <a href="/" class="nav-item active"><i class="fas fa-file-word"></i> Word ➔ PDF</a>
+            <a href="/pdf-to-word" class="nav-item"><i class="fas fa-file-pdf"></i> PDF ➔ Word</a>
+            <a href="/image-to-pdf" class="nav-item"><i class="fas fa-images"></i> Image ➔ PDF</a>
+            <a href="/pdf-to-image" class="nav-item"><i class="fas fa-file-image"></i> PDF ➔ Image</a>
+            <a href="/merge-pdfs" class="nav-item"><i class="fas fa-layer-group"></i> Merge</a>
+            <a href="/split-pdf" class="nav-item"><i class="fas fa-cut"></i> Split</a>
+            <a href="/compress-pdf" class="nav-item"><i class="fas fa-compress-arrows-alt"></i> Compress</a>
+            <a href="/protect-pdf" class="nav-item"><i class="fas fa-lock"></i> Protect</a>
+            <a href="/rotate-pdf" class="nav-item"><i class="fas fa-redo"></i> Rotate</a>
+            <button id="theme-toggle" title="Toggle Theme"><i class="fas fa-moon"></i></button>
+        </nav>
         <header>
             <h1><i class="fas fa-file-word"></i> Word to PDF</h1>
             <p>Convert your documents with premium quality</p>
         </header>
-        
+
         <main>
             <div class="upload-area" id="drop-zone">
                 <div class="icon-container">
@@ -33,7 +51,7 @@
                 <i class="fas fa-times" id="remove-file"></i>
             </div>
 
-            <button id="convert-btn" class="btn-convert" disabled>
+            <button id="convert-btn" class="btn-convert" data-type="word-to-pdf" disabled>
                 <span>Convert to PDF</span>
                 <div class="loader" id="loader"></div>
             </button>
@@ -44,7 +62,7 @@
                     <i class="fas fa-download"></i> Download PDF
                 </a>
             </div>
-            
+
             <div id="error-message" class="error-message" style="display: none;"></div>
         </main>
 
@@ -54,4 +72,5 @@
     </div>
     <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
+
 </html>
