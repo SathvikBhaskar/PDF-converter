@@ -1,5 +1,12 @@
 # Changelog
 
+## [v6.1.0] - 2026-02-18
+
+### Added
+- **PDF Watermarking**: New tool to add custom text watermarks to all pages of a PDF.
+- **Route**: Added `/watermark-pdf` page and `/watermark` endpoint.
+- **UI**: Added Watermark to the unified navigation bar.
+
 ## [v6.0.0] - 2026-02-18
 
 ### Added

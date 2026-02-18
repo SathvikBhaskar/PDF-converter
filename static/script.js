@@ -77,14 +77,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function validateFile(file) {
         const type = convertBtn.dataset.type;
-        const isPdfSource = ['pdf-to-word', 'merge-pdfs', 'split-pdf', 'pdf-to-images', 'compress-pdf', 'protect-pdf', 'rotate-pdf'].includes(type);
+        const isPdfSource = ['pdf-to-word', 'merge-pdfs', 'split-pdf', 'pdf-to-images', 'compress-pdf', 'protect-pdf', 'rotate-pdf', 'watermark-pdf'].includes(type);
         const isImageSource = type === 'image-to-pdf';
+        const isMdSource = type === 'md-to-pdf';
+        const isKeySource = type === 'key-to-ppt';
 
         let expectedExts = ['.docx'];
         if (isPdfSource) {
             expectedExts = ['.pdf'];
         } else if (isImageSource) {
             expectedExts = ['.jpg', '.jpeg', '.png'];
+        } else if (isMdSource) {
+            expectedExts = ['.md'];
+        } else if (isKeySource) {
+            expectedExts = ['.key'];
         }
 
         const fileName = file.name.toLowerCase();
@@ -110,11 +116,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const isSplit = type === 'split-pdf';
         const isProtect = type === 'protect-pdf';
         const isRotate = type === 'rotate-pdf';
+        const isWatermark = type === 'watermark-pdf';
 
         const fileList = document.getElementById('file-list');
         const splitOptions = document.getElementById('split-options');
         const protectOptions = document.getElementById('protect-options');
         const rotateOptions = document.getElementById('rotate-options');
+        const watermarkOptions = document.getElementById('watermark-options');
 
         if (hasFile) {
             if (isMerge || isImageToPdf) {
@@ -164,6 +172,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isSplit && splitOptions) splitOptions.style.display = 'block';
                 if (isProtect && protectOptions) protectOptions.style.display = 'block';
                 if (isRotate && rotateOptions) rotateOptions.style.display = 'block';
+                if (isWatermark && watermarkOptions) watermarkOptions.style.display = 'block';
 
                 convertBtn.disabled = false;
             }
@@ -179,6 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (splitOptions) splitOptions.style.display = 'none';
             if (protectOptions) protectOptions.style.display = 'none';
             if (rotateOptions) rotateOptions.style.display = 'none';
+            if (watermarkOptions) watermarkOptions.style.display = 'none';
 
             convertBtn.disabled = true;
             resultArea.style.display = 'none';
@@ -186,6 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (document.getElementById('page-ranges')) document.getElementById('page-ranges').value = '';
             if (document.getElementById('password')) document.getElementById('password').value = '';
+            if (document.getElementById('watermark-text')) document.getElementById('watermark-text').value = '';
         }
     }
 
@@ -221,6 +232,12 @@ document.addEventListener('DOMContentLoaded', () => {
             endpoint = '/split';
             formData.append('ranges', document.getElementById('page-ranges').value);
         }
+        if (type === 'watermark-pdf') {
+            endpoint = '/watermark';
+            formData.append('text', document.getElementById('watermark-text').value);
+        }
+        if (type === 'md-to-pdf') endpoint = '/convert-md';
+        if (type === 'key-to-ppt') endpoint = '/convert-key';
 
         if (['merge-pdfs', 'image-to-pdf'].includes(type)) {
             currentFiles.forEach(file => {
@@ -262,7 +279,11 @@ document.addEventListener('DOMContentLoaded', () => {
             'pdf-to-images': 'Extract Images',
             'compress-pdf': 'Compress PDF',
             'protect-pdf': 'Protect PDF',
-            'rotate-pdf': 'Rotate PDF'
+            'rotate-pdf': 'Rotate PDF',
+            'rotate-pdf': 'Rotate PDF',
+            'watermark-pdf': 'Add Watermark',
+            'md-to-pdf': 'Convert to PDF',
+            'key-to-ppt': 'Convert to PPT'
         };
 
         const activeLabels = {
@@ -274,7 +295,11 @@ document.addEventListener('DOMContentLoaded', () => {
             'pdf-to-images': 'Extracting...',
             'compress-pdf': 'Compressing...',
             'protect-pdf': 'Protecting...',
-            'rotate-pdf': 'Rotating...'
+            'rotate-pdf': 'Rotating...',
+            'rotate-pdf': 'Rotating...',
+            'watermark-pdf': 'Adding Watermark...',
+            'md-to-pdf': 'Converting...',
+            'key-to-ppt': 'Converting...'
         };
 
         const buttonText = labels[type] || 'Process';

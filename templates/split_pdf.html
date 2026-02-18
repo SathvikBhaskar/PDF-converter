@@ -1,127 +1,94 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Premium Split PDF</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <style>
-        .range-container {
-            margin-top: 1.5rem;
-            text-align: left;
-            background: rgba(255, 255, 255, 0.05);
-            padding: 1rem;
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
+{% block title %}EasyPDF - Split PDF{% endblock %}
 
-        .range-container label {
-            display: block;
-            margin-bottom: 0.5rem;
-            color: var(--text-color);
-            font-weight: 600;
-        }
+{% block extra_css %}
+<style>
+    .range-container {
+        margin-top: 1.5rem;
+        text-align: left;
+        background: rgba(255, 255, 255, 0.05);
+        padding: 1rem;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
 
-        .range-container input {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 0.8rem;
-            color: white;
-            border-radius: 8px;
-            font-family: inherit;
-            font-size: 1rem;
-            outline: none;
-            transition: all 0.3s ease;
-        }
+    .range-container label {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: var(--text-color);
+        font-weight: 600;
+    }
 
-        .range-container input:focus {
-            border-color: var(--primary-color);
-            background: rgba(255, 255, 255, 0.15);
-        }
+    .range-container input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        padding: 0.8rem;
+        color: white;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 1rem;
+        outline: none;
+        transition: all 0.3s ease;
+    }
 
-        .range-hint {
-            font-size: 0.8rem;
-            color: rgba(255, 255, 255, 0.5);
-            margin-top: 0.5rem;
-        }
-    </style>
-</head>
+    .range-container input:focus {
+        border-color: var(--primary-color);
+        background: rgba(255, 255, 255, 0.15);
+    }
 
-<body>
-    <div class="background-animation">
-        <div class="orb orb-1"></div>
-        <div class="orb orb-2"></div>
-        <div class="orb orb-3"></div>
+    .range-hint {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.5);
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<header>
+    <h1><i class="fas fa-cut"></i> Split PDF</h1>
+    <p>Extract pages from your PDF documents</p>
+</header>
+
+<main>
+    <div class="upload-area" id="drop-zone">
+        <div class="icon-container">
+            <i class="fas fa-cloud-upload-alt"></i>
+        </div>
+        <h3>Drag & Drop your PDF file here</h3>
+        <p>Select a single PDF to extract pages</p>
+        <input type="file" id="file-input" accept=".pdf" hidden>
+        <button class="btn-select" onclick="document.getElementById('file-input').click()">Browse Files</button>
     </div>
-    <div class="container">
 
-        <nav class="navbar">
-            <a href="/" class="nav-item"><i class="fas fa-file-word"></i> Word ➔ PDF</a>
-            <a href="/pdf-to-word" class="nav-item"><i class="fas fa-file-pdf"></i> PDF ➔ Word</a>
-            <a href="/image-to-pdf" class="nav-item"><i class="fas fa-images"></i> Image ➔ PDF</a>
-            <a href="/pdf-to-image" class="nav-item"><i class="fas fa-file-image"></i> PDF ➔ Image</a>
-            <a href="/merge-pdfs" class="nav-item"><i class="fas fa-layer-group"></i> Merge</a>
-            <a href="/split-pdf" class="nav-item active"><i class="fas fa-cut"></i> Split</a>
-            <a href="/compress-pdf" class="nav-item"><i class="fas fa-compress-arrows-alt"></i> Compress</a>
-            <a href="/protect-pdf" class="nav-item"><i class="fas fa-lock"></i> Protect</a>
-            <a href="/rotate-pdf" class="nav-item"><i class="fas fa-redo"></i> Rotate</a>
-            <button id="theme-toggle" title="Toggle Theme"><i class="fas fa-moon"></i></button>
-        </nav>
-
-        <header>
-            <h1><i class="fas fa-cut"></i> Split PDF</h1>
-            <p>Extract pages from your PDF documents</p>
-        </header>
-
-        <main>
-            <div class="upload-area" id="drop-zone">
-                <div class="icon-container">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                </div>
-                <h3>Drag & Drop your PDF file here</h3>
-                <p>Select a single PDF to extract pages</p>
-                <input type="file" id="file-input" accept=".pdf" hidden>
-                <button class="btn-select" onclick="document.getElementById('file-input').click()">Browse Files</button>
-            </div>
-
-            <div class="file-info" id="file-info" style="display: none;">
-                <i class="fas fa-file-pdf"></i>
-                <span id="file-name">document.pdf</span>
-                <i class="fas fa-times" id="remove-file"></i>
-            </div>
-
-            <div id="split-options" style="display: none;">
-                <div class="range-container">
-                    <label for="page-ranges">Page Ranges</label>
-                    <input type="text" id="page-ranges" placeholder="e.g. 1, 3-5, 8">
-                    <p class="range-hint">Use commas for separate pages and dashes for ranges.</p>
-                </div>
-            </div>
-
-            <button id="convert-btn" class="btn-convert" disabled data-type="split-pdf">
-                <span>Split PDF</span>
-                <div class="loader" id="loader"></div>
-            </button>
-
-            <div id="result-area" class="result-area" style="display: none;">
-                <p>Split Successful!</p>
-                <a id="download-link" href="#" class="btn-download">
-                    <i class="fas fa-download"></i> Download Split PDF
-                </a>
-            </div>
-
-            <div id="error-message" class="error-message" style="display: none;"></div>
-        </main>
-
-        <footer>
-            <p>&copy; 2026 Premium Converter. All rights reserved.</p>
-        </footer>
+    <div class="file-info" id="file-info" style="display: none;">
+        <i class="fas fa-file-pdf"></i>
+        <span id="file-name">document.pdf</span>
+        <i class="fas fa-times" id="remove-file"></i>
     </div>
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
-</body>
 
-</html>
+    <div id="split-options" style="display: none;">
+        <div class="range-container">
+            <label for="page-ranges">Page Ranges</label>
+            <input type="text" id="page-ranges" placeholder="e.g. 1, 3-5, 8">
+            <p class="range-hint">Use commas for separate pages and dashes for ranges.</p>
+        </div>
+    </div>
+
+    <button id="convert-btn" class="btn-convert" disabled data-type="split-pdf">
+        <span>Split PDF</span>
+        <div class="loader" id="loader"></div>
+    </button>
+
+    <div id="result-area" class="result-area" style="display: none;">
+        <p>Split Successful!</p>
+        <a id="download-link" href="#" class="btn-download">
+            <i class="fas fa-download"></i> Download Split PDF
+        </a>
+    </div>
+
+    <div id="error-message" class="error-message" style="display: none;"></div>
+</main>
+{% endblock %}

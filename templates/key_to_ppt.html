@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}EasyPDF - Keynote to PPT{% endblock %}
+
+{% block content %}
+<header>
+    <h1><i class="fas fa-file-powerpoint"></i> Keynote to PPT</h1>
+    <p>Convert your Apple Keynote presentations to PowerPoint</p>
+</header>
+
+<main>
+    <div class="upload-area" id="drop-zone">
+        <div class="icon-container">
+            <i class="fas fa-cloud-upload-alt"></i>
+        </div>
+        <h3>Drag & Drop your Keynote file here</h3>
+        <p>or</p>
+        <input type="file" id="file-input" accept=".key" hidden>
+        <button class="btn-select" onclick="document.getElementById('file-input').click()">Browse Files</button>
+    </div>
+
+    <div class="file-info" id="file-info" style="display: none;">
+        <i class="fas fa-file-powerpoint"></i>
+        <span id="file-name">presentation.key</span>
+        <i class="fas fa-times" id="remove-file"></i>
+    </div>
+
+    <button id="convert-btn" class="btn-convert" data-type="key-to-ppt" disabled>
+        <span>Convert to PPT</span>
+        <div class="loader" id="loader"></div>
+    </button>
+
+    <div id="result-area" class="result-area" style="display: none;">
+        <p>Conversion Successful!</p>
+        <a id="download-link" href="#" class="btn-download">
+            <i class="fas fa-download"></i> Download PowerPoint
+        </a>
+    </div>
+
+    <div id="error-message" class="error-message" style="display: none;"></div>
+</main>
+{% endblock %}
