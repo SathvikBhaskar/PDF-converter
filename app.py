@@ -11,6 +11,7 @@ import markdown
 from xhtml2pdf import pisa
 from io import BytesIO
 import aspose.slides as slides
+import base64
 
 app = Flask(__name__)
 
@@ -572,6 +573,72 @@ def convert_key_to_ppt():
     except Exception as e:
         # Aspose might throw specific exceptions, catch them broadly for now
         return jsonify({'error': f"Conversion failed: {str(e)}"}), 500
+
+
+@app.route('/organize-pdf')
+def organize_pdf_page():
+    return render_template('organize_pdf.html')
+
+@app.route('/organize-upload', methods=['POST'])
+def organize_upload():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file uploaded'}), 400
+    
+    file = request.files['file']
+    if not file or file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+        
+    try:
+        input_path = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
+        file.save(input_path)
+        
+        # Open PDF and render pages as images
+        doc = fitz.open(input_path)
+        pages = []
+        
+        for page_num in range(len(doc)):
+            page = doc.load_page(page_num)
+            pix = page.get_pixmap(matrix=fitz.Matrix(0.2, 0.2)) # Low res for thumbnail
+            img_data = pix.tobytes("png")
+            pages.append(base64.b64encode(img_data).decode('utf-8'))
+            
+        doc.close()
+            
+        return jsonify({'pages': pages, 'filename': file.filename})
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+@app.route('/organize-save', methods=['POST'])
+def organize_save():
+    try:
+        data = request.json
+        filename = data.get('filename')
+        order = data.get('order') # List of indices
+        
+        if not filename or not order:
+            return jsonify({'error': 'Missing data'}), 400
+            
+        input_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+        
+        # Reconstruct PDF
+        doc = fitz.open(input_path)
+        new_doc = fitz.open()
+        
+        for page_idx in order:
+            new_doc.insert_pdf(doc, from_page=page_idx, to_page=page_idx)
+            
+        output_filename = f"organized_{filename}"
+        output_path = os.path.join(app.config['DOWNLOAD_FOLDER'], output_filename)
+        
+        new_doc.save(output_path)
+        doc.close()
+        new_doc.close()
+        
+        return jsonify({'success': True, 'download_url': f'/download/{output_filename}'})
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 
 if __name__ == '__main__':

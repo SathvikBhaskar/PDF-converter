@@ -1,14 +1,15 @@
 # EasyPDF - Premium PDF Converter
 
-A robust, local web application for converting, editing, and managing PDF documents. Now featuring a modern glassmorphism UI and dark mode support.
+A robust, local web application for converting, editing, and managing PDF documents. Now featuring a modern glassmorphism UI, dark mode support, and advanced page organization tools.
 
 ## 🚀 Features
 
-### New in v7 🌟
+### New in v7 (Final) 🌟
+- **Organize Pages**: Visual drag-and-drop interface to reorder, delete, or rearrange PDF pages.
 - **Markdown to PDF**: Convert `.md` files to professionally formatted PDFs.
 - **Keynote to PPT**: Convert Apple Keynote `.key` presentations to PowerPoint `.pptx`.
-- **Dark Mode**: Fully supported dark theme for low-light environments.
-- **UI Overhaul**: Complete redesign with glassmorphism, smooth animations, and a centralized navigation bar.
+- **Dark Mode**: Fully supported dark theme with persistent preference saving.
+- **UI Overhaul**: Premium glassmorphism design, horizontal processing grids, and smooth animations.
 
 ### Core Features
 - **Word to PDF**: Convert `.docx` files to `.pdf` with high fidelity.
@@ -47,10 +48,10 @@ A robust, local web application for converting, editing, and managing PDF docume
 
 ## 🆚 Version History
 
-| Feature | v1 | v2-v4 | v5-v6 | v7 (Current) |
+| Feature | v1 | v2-v4 | v5-v6 | v7 (Final) |
 |---------|----|-------|-------|--------------|
 | **Format Conversion** | Word→PDF | +PDF→Word, Image→PDF | +PDF→Image | +Markdown→PDF, Keynote→PPT |
-| **PDF Tools** | - | Merge | Split, Compress, Protect, Rotate, Watermark | All Previous Included |
+| **PDF Tools** | - | Merge | Split, Compress, Protect, Rotate, Watermark | **+Organize Pages** |
 | **UI Design** | Basic | Multi-page | Functional | **Premium Glassmorphism** |
 | **Theme** | Light | Light | Light | **Light & Dark Mode** |
 

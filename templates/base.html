@@ -9,6 +9,13 @@
         <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
         {% block extra_css %}{% endblock %}
+        <script>
+                // Initialize theme immediately to prevent flash
+                (function () {
+                        const savedTheme = localStorage.getItem('theme') || 'light';
+                        document.documentElement.setAttribute('data-theme', savedTheme);
+                })();
+        </script>
 </head>
 
 <body>
@@ -50,6 +57,9 @@
                                         <a href="/merge-pdfs"
                                                 class="{{ 'active' if request.path == '/merge-pdfs' else '' }}"><i
                                                         class="fas fa-layer-group"></i> Merge</a>
+                                        <a href="/organize-pdf"
+                                                class="{{ 'active' if request.path == '/organize-pdf' else '' }}"><i
+                                                        class="fas fa-sort-amount-down"></i> Organize</a>
                                         <a href="/split-pdf"
                                                 class="{{ 'active' if request.path == '/split-pdf' else '' }}"><i
                                                         class="fas fa-cut"></i> Split</a>
