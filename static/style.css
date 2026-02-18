@@ -39,6 +39,8 @@ body {
     position: relative;
     transition: background 0.5s ease;
     padding: 2rem 1rem;
+    padding-top: 100px;
+    /* Space for fixed navbar */
 }
 
 .background-animation {
@@ -126,34 +128,59 @@ body {
 }
 
 .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
     align-items: center;
-    gap: 8px;
-    margin-bottom: 2.5rem;
-    background: rgba(255, 255, 255, 0.2);
-    padding: 6px;
-    border-radius: 100px;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
+    padding: 0.8rem 3rem;
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+}
+
+.brand {
+    font-size: 1.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 5px;
+    align-items: center;
 }
 
 [data-theme='dark'] .navbar {
-    background: rgba(0, 0, 0, 0.3);
+    background: rgba(15, 23, 42, 0.8);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .nav-item {
     text-decoration: none;
     color: var(--text-light);
     font-weight: 600;
-    padding: 10px 18px;
-    border-radius: 100px;
+    padding: 8px 16px;
+    border-radius: 8px;
     transition: var(--transition);
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.85rem;
+    font-size: 0.9rem;
     white-space: nowrap;
+    position: relative;
+    cursor: pointer;
 }
 
 .nav-item:hover {
@@ -165,15 +192,79 @@ body {
     background: rgba(255, 255, 255, 0.1);
 }
 
-.nav-item.active {
-    background: white;
-    color: var(--primary-color);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+.dropdown {
+    position: relative;
 }
 
-[data-theme='dark'] .nav-item.active {
+.dropdown::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    height: 15px;
+}
+
+.dropdown-content {
+    display: none;
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: #ffffff;
+    min-width: 220px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    padding: 8px;
+    z-index: 1000;
+    animation: fadeIn 0.2s ease;
+}
+
+.dropdown:hover .dropdown-content {
+    display: block;
+}
+
+.dropdown-content a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    text-decoration: none;
+    color: var(--text-color);
+    border-radius: 8px;
+    transition: var(--transition);
+    font-size: 0.9rem;
+}
+
+.dropdown-content a:hover {
+    background: rgba(99, 102, 241, 0.1);
+    color: var(--primary-color);
+}
+
+.dropdown-content a.active {
     background: var(--primary-color);
     color: white;
+}
+
+.dropdown span i.fa-chevron-down {
+    font-size: 0.7rem;
+    margin-left: 4px;
+    transition: transform 0.3s ease;
+}
+
+.dropdown:hover span i.fa-chevron-down {
+    transform: rotate(180deg);
+}
+
+[data-theme='dark'] .dropdown-content {
+    background: #0f172a;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+[data-theme='dark'] .dropdown-content a:hover {
+    background: rgba(255, 255, 255, 0.1);
 }
 
 #theme-toggle {
@@ -230,6 +321,14 @@ header p {
 [data-theme='dark'] .upload-area {
     background: rgba(255, 255, 255, 0.03);
     border-color: rgba(255, 255, 255, 0.1);
+}
+
+[data-theme='dark'] .upload-area h3,
+[data-theme='dark'] .upload-area p,
+[data-theme='dark'] .upload-area .icon-container {
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    /* Override transparent fill for icon if needed */
 }
 
 .upload-area:hover,
@@ -292,20 +391,38 @@ header p {
     padding: 1.2rem;
     border: none;
     border-radius: 16px;
-    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color), var(--accent-color));
+    background: linear-gradient(135deg, var(--primary-color), #8b5cf6, var(--accent-color));
     background-size: 200% auto;
     color: white;
     font-size: 1.1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: var(--transition);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     box-shadow: 0 10px 25px var(--primary-glow);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-convert::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(rgba(255, 255, 255, 0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.3s ease;
 }
 
 .btn-convert:not(:disabled):hover {
     background-position: right center;
     transform: translateY(-3px) scale(1.02);
     box-shadow: 0 15px 35px var(--primary-glow);
+}
+
+.btn-convert:hover::after {
+    opacity: 1;
 }
 
 .result-area {
@@ -320,7 +437,7 @@ header p {
     align-items: center;
     gap: 10px;
     text-decoration: none;
-    background: #10b981;
+    background: linear-gradient(135deg, #10b981, #059669);
     color: white;
     padding: 14px 35px;
     border-radius: 100px;
@@ -333,6 +450,18 @@ header p {
     transform: translateY(-3px) scale(1.05);
     box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
     filter: brightness(1.1);
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .error-message {
@@ -388,4 +517,20 @@ footer {
 
 .file-actions i.fa-times:hover {
     color: #dc2626;
+}
+
+[data-theme='dark'] .file-item {
+    background: rgba(255, 255, 255, 0.05);
+    color: #ffffff;
+}
+
+[data-theme='dark'] .file-info,
+[data-theme='dark'] .file-info span,
+[data-theme='dark'] .file-info i {
+    color: #ffffff;
+}
+
+[data-theme='dark'] .result-area,
+[data-theme='dark'] .result-area p {
+    color: #ffffff;
 }

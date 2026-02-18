@@ -7,6 +7,10 @@ import threading
 import fitz  # PyMuPDF
 import zipfile
 from pypdf import PdfReader, PdfWriter
+import markdown
+from xhtml2pdf import pisa
+from io import BytesIO
+import aspose.slides as slides
 
 app = Flask(__name__)
 
@@ -413,6 +417,161 @@ def rotate_pdf():
         
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+
+@app.route('/watermark-pdf')
+def watermark_pdf_page():
+    return render_template('watermark_pdf.html')
+
+@app.route('/watermark', methods=['POST'])
+def watermark_pdf():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file uploaded'}), 400
+    
+    file = request.files['file']
+    text = request.form.get('text', 'CONFIDENTIAL')
+    
+    if not file or file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+        
+    try:
+        input_path = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
+        file.save(input_path)
+        
+        doc = fitz.open(input_path)
+        
+        for page in doc:
+            # Calculate center
+            rect = page.rect
+            center = fitz.Point(rect.width / 2, rect.height / 2)
+            
+            # Calculate base text length and starting point for centered text
+            text_length = fitz.get_text_length(text, fontname="helv", fontsize=50)
+            
+            # Start point (centered horizontally, vertically aligned) before rotation
+            start_x = center.x - (text_length / 2)
+            start_y = center.y + (50 / 4) # Adjust for vertical centering (approx)
+            
+            p = fitz.Point(start_x, start_y)
+            
+            # Create a rotation matrix for 45 degrees
+            mat = fitz.Matrix(-45) # Negative for counter-clockwise visual rotation
+            
+            # Add text with morph parameter to rotate around center
+            page.insert_text(
+                p,
+                text,
+                fontsize=50,
+                fontname="helv",
+                fontfile=None,
+                color=(0.5, 0.5, 0.5),
+                fill_opacity=0.3,
+                rotate=0, # Rotation handled by morph
+                morph=(center, mat) # Rotate around center point
+            )
+            
+        watermarked_filename = f"watermarked_{file.filename}"
+        watermarked_path = os.path.join(app.config['DOWNLOAD_FOLDER'], watermarked_filename)
+        
+        doc.save(watermarked_path)
+        doc.close()
+            
+        return jsonify({'success': True, 'download_url': f'/download/{watermarked_filename}'})
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/md-to-pdf')
+def md_to_pdf_page():
+    return render_template('md_to_pdf.html')
+
+@app.route('/convert-md', methods=['POST'])
+def convert_md_to_pdf():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file uploaded'}), 400
+    
+    file = request.files['file']
+    if not file or file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+        
+    try:
+        input_path = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
+        file.save(input_path)
+        
+        # Read Markdown content
+        with open(input_path, 'r', encoding='utf-8') as f:
+            md_content = f.read()
+            
+        # Convert to HTML
+        html_content = markdown.markdown(md_content)
+        
+        # Add basic styling for PDF
+        styled_html = f"""
+        <html>
+        <head>
+            <style>
+                body {{ font-family: Helvetica, sans-serif; padding: 20px; }}
+                h1 {{ color: #333; }}
+                code {{ background: #f4f4f4; padding: 2px 5px; border-radius: 3px; font-family: monospace; }}
+                pre {{ background: #f4f4f4; padding: 10px; border-radius: 5px; }}
+                blockquote {{ border-left: 4px solid #ddd; padding-left: 10px; color: #666; }}
+            </style>
+        </head>
+        <body>
+            {html_content}
+        </body>
+        </html>
+        """
+        
+        # Convert HTML to PDF
+        pdf_filename = f"converted_{os.path.splitext(file.filename)[0]}.pdf"
+        pdf_path = os.path.join(app.config['DOWNLOAD_FOLDER'], pdf_filename)
+        
+        with open(pdf_path, "wb") as pdf_file:
+            pisa_status = pisa.CreatePDF(styled_html, dest=pdf_file)
+            
+        if pisa_status.err:
+            return jsonify({'error': 'PDF generation failed'}), 500
+            
+        return jsonify({'success': True, 'download_url': f'/download/{pdf_filename}'})
+        
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/key-to-ppt')
+def key_to_ppt_page():
+    return render_template('key_to_ppt.html')
+
+@app.route('/convert-key', methods=['POST'])
+def convert_key_to_ppt():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file uploaded'}), 400
+    
+    file = request.files['file']
+    if not file or file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+        
+    try:
+        input_path = os.path.join(app.config['UPLOAD_FOLDER'], file.filename)
+        file.save(input_path)
+        
+        # Load Keynote file
+        presentation = slides.Presentation(input_path)
+        
+        # Generate output filename
+        ppt_filename = f"converted_{os.path.splitext(file.filename)[0]}.pptx"
+        ppt_path = os.path.join(app.config['DOWNLOAD_FOLDER'], ppt_filename)
+        
+        # Save as PPTX
+        presentation.save(ppt_path, slides.export.SaveFormat.PPTX)
+            
+        return jsonify({'success': True, 'download_url': f'/download/{ppt_filename}'})
+        
+    except Exception as e:
+        # Aspose might throw specific exceptions, catch them broadly for now
+        return jsonify({'error': f"Conversion failed: {str(e)}"}), 500
 
 
 if __name__ == '__main__':
