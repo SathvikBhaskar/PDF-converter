@@ -7,6 +7,10 @@ RUN apt-get update && \
         libreoffice-common \
         fonts-dejavu \
         fonts-liberation \
+        build-essential \
+        python3-dev \
+        libcairo2-dev \
+        pkg-config \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
