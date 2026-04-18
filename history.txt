@@ -229,6 +229,13 @@ app exclusively via `localhost:5000` to synchronize with Google Cloud Console's
 mandatory Authorized JavaScript Origins settings.
 
 
+Phase 6: Production Deployment & Polish
+The application was transitioned from a local development environment to a production-ready state targeting Render.com's cloud hosting. 
+- Docker Compatibility: The `slim` Python image lacked system dependencies required by `PyCairo` and other graphical libraries. We resolved build compilation errors by integrating `build-essential`, `python3-dev`, and `libcairo2-dev` into the Docker pipeline.
+- Network & Proxy Fixes: The application's default port was shifted from 5000 to 8080 to align with standard cloud deployment models. Furthermore, running behind Render's reverse proxy caused Google OAuth to throw `redirect_uri_mismatch` errors due to protocol downgrading (HTTPS to HTTP). This was successfully mitigated by implementing `Werkzeug`'s `ProxyFix` middleware to trust the `X-Forwarded-Proto` headers.
+- UI Finalization: To complete the polished aesthetic, a comprehensive "About the Developer" footer was injected globally into `base.html`. This features proper styling and FontAwesome icons linking to the creator's Email, LinkedIn, and GitHub, ensuring professional attribution.
+
+
 8. CONCLUSION & FUTURE VISION
 --------------------------------------------------------------------------------
 The EasyPDF project stands as a testament to building fully autonomous, full-stack 
@@ -242,3 +249,4 @@ currency, implementing dedicated Celery workers for PDF batch processing to free
 up the HTTP threads, and introducing Stripe integration to upgrade logged-in users 
 to premium processing speeds. But for now, the objective has been successfully completed. 
 ================================================================================
+
