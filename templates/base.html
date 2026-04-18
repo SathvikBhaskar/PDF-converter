@@ -5,12 +5,12 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{% block title %}EasyPDF{% endblock %}</title>
+        <meta name="description" content="Free online PDF tools — merge, split, compress, convert, rotate, watermark, and protect your PDFs.">
         <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-        <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
         {% block extra_css %}{% endblock %}
         <script>
-                // Initialize theme immediately to prevent flash
                 (function () {
                         const savedTheme = localStorage.getItem('theme') || 'light';
                         document.documentElement.setAttribute('data-theme', savedTheme);
@@ -19,80 +19,61 @@
 </head>
 
 <body>
-        <div class="background-animation">
-                <div class="orb orb-1"></div>
-                <div class="orb orb-2"></div>
-                <div class="orb orb-3"></div>
-        </div>
         <nav class="navbar">
                 <a href="/" class="brand"><i class="fas fa-file-pdf"></i> EasyPDF</a>
                 <div class="nav-links">
                         <div class="nav-item dropdown">
-                                <span><i class="fas fa-exchange-alt"></i> Convert <i
-                                                class="fas fa-chevron-down"></i></span>
+                                <span><i class="fas fa-exchange-alt"></i> Convert <i class="fas fa-chevron-down"></i></span>
                                 <div class="dropdown-content">
-                                        <a href="/" class="{{ 'active' if request.path == '/' else '' }}"><i
-                                                        class="fas fa-file-word"></i> Word ➔ PDF</a>
-                                        <a href="/pdf-to-word"
-                                                class="{{ 'active' if request.path == '/pdf-to-word' else '' }}"><i
-                                                        class="fas fa-file-pdf"></i> PDF ➔ Word</a>
-                                        <a href="/image-to-pdf"
-                                                class="{{ 'active' if request.path == '/image-to-pdf' else '' }}"><i
-                                                        class="fas fa-images"></i> Image ➔ PDF</a>
-                                        <a href="/md-to-pdf"
-                                                class="{{ 'active' if request.path == '/md-to-pdf' else '' }}"><i
-                                                        class="fas fa-file-code"></i> MD ➔ PDF</a>
-                                        <a href="/key-to-ppt"
-                                                class="{{ 'active' if request.path == '/key-to-ppt' else '' }}"><i
-                                                        class="fas fa-file-powerpoint"></i> Keynote ➔ PPT</a>
-                                        <a href="/pdf-to-image"
-                                                class="{{ 'active' if request.path == '/pdf-to-image' else '' }}"><i
-                                                        class="fas fa-file-image"></i> PDF ➔ Image</a>
+                                        <a href="/word-to-pdf" class="{{ 'active' if request.path == '/word-to-pdf' else '' }}"><i class="fas fa-file-word"></i> Word → PDF</a>
+                                        <a href="/pdf-to-word" class="{{ 'active' if request.path == '/pdf-to-word' else '' }}"><i class="fas fa-file-pdf"></i> PDF → Word</a>
+                                        <a href="/image-to-pdf" class="{{ 'active' if request.path == '/image-to-pdf' else '' }}"><i class="fas fa-images"></i> Image → PDF</a>
+                                        <a href="/md-to-pdf" class="{{ 'active' if request.path == '/md-to-pdf' else '' }}"><i class="fas fa-file-code"></i> MD → PDF</a>
+                                        <a href="/pdf-to-image" class="{{ 'active' if request.path == '/pdf-to-image' else '' }}"><i class="fas fa-file-image"></i> PDF → Image</a>
                                 </div>
                         </div>
 
                         <div class="nav-item dropdown">
                                 <span><i class="fas fa-tools"></i> Tools <i class="fas fa-chevron-down"></i></span>
                                 <div class="dropdown-content">
-                                        <a href="/merge-pdfs"
-                                                class="{{ 'active' if request.path == '/merge-pdfs' else '' }}"><i
-                                                        class="fas fa-layer-group"></i> Merge</a>
-                                        <a href="/organize-pdf"
-                                                class="{{ 'active' if request.path == '/organize-pdf' else '' }}"><i
-                                                        class="fas fa-sort-amount-down"></i> Organize</a>
-                                        <a href="/split-pdf"
-                                                class="{{ 'active' if request.path == '/split-pdf' else '' }}"><i
-                                                        class="fas fa-cut"></i> Split</a>
-                                        <a href="/rotate-pdf"
-                                                class="{{ 'active' if request.path == '/rotate-pdf' else '' }}"><i
-                                                        class="fas fa-redo"></i> Rotate</a>
-                                        <a href="/compress-pdf"
-                                                class="{{ 'active' if request.path == '/compress-pdf' else '' }}"><i
-                                                        class="fas fa-compress-arrows-alt"></i> Compress</a>
+                                        <a href="/merge-pdfs" class="{{ 'active' if request.path == '/merge-pdfs' else '' }}"><i class="fas fa-layer-group"></i> Merge</a>
+                                        <a href="/organize-pdf" class="{{ 'active' if request.path == '/organize-pdf' else '' }}"><i class="fas fa-sort-amount-down"></i> Organize</a>
+                                        <a href="/split-pdf" class="{{ 'active' if request.path == '/split-pdf' else '' }}"><i class="fas fa-cut"></i> Split</a>
+                                        <a href="/rotate-pdf" class="{{ 'active' if request.path == '/rotate-pdf' else '' }}"><i class="fas fa-redo"></i> Rotate</a>
+                                        <a href="/compress-pdf" class="{{ 'active' if request.path == '/compress-pdf' else '' }}"><i class="fas fa-compress-arrows-alt"></i> Compress</a>
                                 </div>
                         </div>
 
                         <div class="nav-item dropdown">
-                                <span><i class="fas fa-shield-alt"></i> Security <i
-                                                class="fas fa-chevron-down"></i></span>
+                                <span><i class="fas fa-shield-alt"></i> Security <i class="fas fa-chevron-down"></i></span>
                                 <div class="dropdown-content">
-                                        <a href="/protect-pdf"
-                                                class="{{ 'active' if request.path == '/protect-pdf' else '' }}"><i
-                                                        class="fas fa-lock"></i> Protect</a>
-                                        <a href="/watermark-pdf"
-                                                class="{{ 'active' if request.path == '/watermark-pdf' else '' }}"><i
-                                                        class="fas fa-stamp"></i> Watermark</a>
+                                        <a href="/protect-pdf" class="{{ 'active' if request.path == '/protect-pdf' else '' }}"><i class="fas fa-lock"></i> Protect</a>
+                                        <a href="/watermark-pdf" class="{{ 'active' if request.path == '/watermark-pdf' else '' }}"><i class="fas fa-stamp"></i> Watermark</a>
                                 </div>
                         </div>
                 </div>
-                <button id="theme-toggle" title="Toggle Theme"><i class="fas fa-moon"></i></button>
+
+                <div class="nav-right">
+                        <div class="auth-buttons">
+                                {% if user %}
+                                <div class="user-info">
+                                        <span class="user-name">{{ user.name }}</span>
+                                        <a href="/logout" class="btn-auth">Logout</a>
+                                </div>
+                                {% else %}
+                                <a href="/login" class="btn-auth"><i class="fab fa-google"></i> Login</a>
+                                {% endif %}
+                        </div>
+                        <button id="theme-toggle" title="Toggle Theme"><i class="fas fa-moon"></i></button>
+                </div>
         </nav>
-        <div class="container">
-                {% block content %}{% endblock %}
-                <footer>
-                        <p>&copy; 2026 Premium Converter. All rights reserved.</p>
-                </footer>
-        </div>
+
+        {% block content %}{% endblock %}
+
+        <footer>
+                <p>&copy; 2026 EasyPDF. All rights reserved.</p>
+        </footer>
+
         <script src="{{ url_for('static', filename='script.js') }}"></script>
         {% block extra_js %}{% endblock %}
 </body>

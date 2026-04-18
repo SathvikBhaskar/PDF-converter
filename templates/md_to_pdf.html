@@ -1,42 +1,33 @@
 {% extends 'base.html' %}
-
-{% block title %}EasyPDF - Markdown to PDF{% endblock %}
-
+{% block title %}Markdown to PDF — EasyPDF{% endblock %}
 {% block content %}
-<header>
-    <h1><i class="fas fa-file-code"></i> Markdown to PDF</h1>
-    <p>Convert your Markdown files to professionally formatted PDF</p>
-</header>
-
-<main>
-    <div class="upload-area" id="drop-zone">
-        <div class="icon-container">
-            <i class="fas fa-cloud-upload-alt"></i>
+<div class="tool-page">
+    <div class="tool-header">
+        <div class="tool-header-icon" style="background: var(--purple-light); color: var(--purple);"><i class="fas fa-file-code"></i></div>
+        <h1>Markdown to PDF</h1>
+        <p>Convert your Markdown files to beautifully formatted PDFs.</p>
+    </div>
+    <div class="upload-card">
+        <div class="upload-area" id="drop-zone">
+            <div class="icon-container"><i class="fas fa-cloud-upload-alt"></i></div>
+            <h3>Drag & Drop your Markdown file here</h3>
+            <p>or</p>
+            <input type="file" id="file-input" accept=".md" hidden>
+            <button class="btn-select" onclick="document.getElementById('file-input').click()">Select File</button>
         </div>
-        <h3>Drag & Drop your Markdown file here</h3>
-        <p>or</p>
-        <input type="file" id="file-input" accept=".md" hidden>
-        <button class="btn-select" onclick="document.getElementById('file-input').click()">Browse Files</button>
+        <div class="file-info" id="file-info" style="display: none;">
+            <span><i class="fas fa-file-alt"></i> <span id="file-name"></span></span>
+            <i class="fas fa-times" id="remove-file"></i>
+        </div>
+        <button id="convert-btn" class="btn-convert" data-type="md-to-pdf" disabled>
+            <span>Convert to PDF</span>
+            <div class="loader" id="loader"></div>
+        </button>
+        <div id="result-area" class="result-area" style="display: none;">
+            <p><i class="fas fa-check-circle"></i> Conversion Successful!</p>
+            <a id="download-link" href="#" class="btn-download"><i class="fas fa-download"></i> Download PDF</a>
+        </div>
+        <div id="error-message" class="error-message" style="display: none;"></div>
     </div>
-
-    <div class="file-info" id="file-info" style="display: none;">
-        <i class="fas fa-file-code"></i>
-        <span id="file-name">document.md</span>
-        <i class="fas fa-times" id="remove-file"></i>
-    </div>
-
-    <button id="convert-btn" class="btn-convert" data-type="md-to-pdf" disabled>
-        <span>Convert to PDF</span>
-        <div class="loader" id="loader"></div>
-    </button>
-
-    <div id="result-area" class="result-area" style="display: none;">
-        <p>Conversion Successful!</p>
-        <a id="download-link" href="#" class="btn-download">
-            <i class="fas fa-download"></i> Download PDF
-        </a>
-    </div>
-
-    <div id="error-message" class="error-message" style="display: none;"></div>
-</main>
+</div>
 {% endblock %}

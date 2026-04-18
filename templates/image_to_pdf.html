@@ -1,49 +1,34 @@
 {% extends 'base.html' %}
-
-{% block title %}EasyPDF - Image to PDF{% endblock %}
-
-{% block extra_css %}
-<style>
-    .file-list {
-        text-align: left;
-        margin-bottom: 1.5rem;
-        max-height: 150px;
-        overflow-y: auto;
-    }
-</style>
-{% endblock %}
-
+{% block title %}Image to PDF — EasyPDF{% endblock %}
 {% block content %}
-<header>
-    <h1><i class="fas fa-images"></i> Image to PDF</h1>
-    <p>Convert images to a single PDF</p>
-</header>
-
-<main>
-    <div class="upload-area" id="drop-zone">
-        <div class="icon-container">
-            <i class="fas fa-cloud-upload-alt"></i>
+<div class="tool-page">
+    <div class="tool-header">
+        <div class="tool-header-icon" style="background: var(--orange-light); color: var(--orange);"><i class="fas fa-images"></i></div>
+        <h1>Image to PDF</h1>
+        <p>Convert JPG or PNG images into a single PDF document.</p>
+    </div>
+    <div class="upload-card">
+        <div class="upload-area" id="drop-zone">
+            <div class="icon-container"><i class="fas fa-cloud-upload-alt"></i></div>
+            <h3>Drag & Drop your images here</h3>
+            <p>or</p>
+            <input type="file" id="file-input" accept=".jpg,.jpeg,.png" multiple hidden>
+            <button class="btn-select" onclick="document.getElementById('file-input').click()">Select Images</button>
         </div>
-        <h3>Drag & Drop your Image files here</h3>
-        <p>Supports JPG, PNG, JPEG</p>
-        <input type="file" id="file-input" accept=".jpg,.jpeg,.png" multiple hidden>
-        <button class="btn-select" onclick="document.getElementById('file-input').click()">Browse Files</button>
+        <div id="file-list" class="file-list" style="display: none;"></div>
+        <div class="file-info" id="file-info" style="display: none;">
+            <span><i class="fas fa-file-alt"></i> <span id="file-name"></span></span>
+            <i class="fas fa-times" id="remove-file"></i>
+        </div>
+        <button id="convert-btn" class="btn-convert" data-type="image-to-pdf" disabled>
+            <span>Convert to PDF</span>
+            <div class="loader" id="loader"></div>
+        </button>
+        <div id="result-area" class="result-area" style="display: none;">
+            <p><i class="fas fa-check-circle"></i> Conversion Successful!</p>
+            <a id="download-link" href="#" class="btn-download"><i class="fas fa-download"></i> Download PDF</a>
+        </div>
+        <div id="error-message" class="error-message" style="display: none;"></div>
     </div>
-
-    <div class="file-list" id="file-list" style="display: none;"></div>
-
-    <button id="convert-btn" class="btn-convert" disabled data-type="image-to-pdf">
-        <span>Convert to PDF</span>
-        <div class="loader" id="loader"></div>
-    </button>
-
-    <div id="result-area" class="result-area" style="display: none;">
-        <p>Conversion Successful!</p>
-        <a id="download-link" href="#" class="btn-download">
-            <i class="fas fa-download"></i> Download PDF
-        </a>
-    </div>
-
-    <div id="error-message" class="error-message" style="display: none;"></div>
-</main>
+</div>
 {% endblock %}

@@ -89,7 +89,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const isPdfSource = ['pdf-to-word', 'merge-pdfs', 'split-pdf', 'pdf-to-images', 'compress-pdf', 'protect-pdf', 'rotate-pdf', 'watermark-pdf', 'organize-pdf'].includes(type);
         const isImageSource = type === 'image-to-pdf';
         const isMdSource = type === 'md-to-pdf';
-        const isKeySource = type === 'key-to-ppt';
 
         let expectedExts = ['.docx'];
         if (isPdfSource) {
@@ -98,8 +97,6 @@ document.addEventListener('DOMContentLoaded', () => {
             expectedExts = ['.jpg', '.jpeg', '.png'];
         } else if (isMdSource) {
             expectedExts = ['.md'];
-        } else if (isKeySource) {
-            expectedExts = ['.key'];
         }
 
         const fileName = file.name.toLowerCase();
@@ -260,7 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 formData.append('text', document.getElementById('watermark-text').value);
             }
             if (type === 'md-to-pdf') endpoint = '/convert-md';
-            if (type === 'key-to-ppt') endpoint = '/convert-key';
+
 
             if (['merge-pdfs', 'image-to-pdf'].includes(type)) {
                 currentFiles.forEach(file => {
@@ -307,8 +304,7 @@ document.addEventListener('DOMContentLoaded', () => {
             'protect-pdf': 'Protect PDF',
             'rotate-pdf': 'Rotate PDF',
             'watermark-pdf': 'Add Watermark',
-            'md-to-pdf': 'Convert to PDF',
-            'key-to-ppt': 'Convert to PPT'
+            'md-to-pdf': 'Convert to PDF'
         };
 
         const activeLabels = {
@@ -322,8 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
             'protect-pdf': 'Protecting...',
             'rotate-pdf': 'Rotating...',
             'watermark-pdf': 'Adding Watermark...',
-            'md-to-pdf': 'Converting...',
-            'key-to-ppt': 'Converting...'
+            'md-to-pdf': 'Converting...'
         };
 
         const buttonText = labels[type] || 'Process';

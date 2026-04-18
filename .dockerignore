@@ -1,0 +1,12 @@
+venv/
+uploads/
+downloads/
+*.db
+.git/
+.env
+__pycache__/
+*.pyc
+debug_watermark.py
+test_limits.py
+history.txt
+*.md

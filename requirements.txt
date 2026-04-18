@@ -1,0 +1,11 @@
+Flask
+pdf2docx
+PyMuPDF
+pypdf
+Markdown
+xhtml2pdf
+Authlib
+requests
+Pillow
+gunicorn
+python-dotenv
