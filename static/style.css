@@ -716,12 +716,50 @@ body {
    FOOTER
    ========================================================================= */
 footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
-    padding: 2rem 1rem;
+    padding: 2.5rem 1rem;
     color: var(--text-muted);
-    font-size: 0.8rem;
+    font-size: 0.85rem;
     border-top: 1px solid var(--border-color);
     margin-top: 3rem;
+    gap: 15px;
+}
+
+.developer-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+.developer-info p {
+    color: var(--text-primary);
+    margin: 0;
+}
+
+.developer-info strong {
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.footer-socials {
+    display: flex;
+    gap: 18px;
+    margin-top: 5px;
+}
+
+.footer-socials a {
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    transition: var(--transition);
+}
+
+.footer-socials a:hover {
+    color: var(--primary);
+    transform: translateY(-3px);
 }
 
 /* =========================================================================

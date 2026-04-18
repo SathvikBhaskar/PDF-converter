@@ -71,7 +71,17 @@
         {% block content %}{% endblock %}
 
         <footer>
+            <div class="footer-content">
                 <p>&copy; 2026 EasyPDF. All rights reserved.</p>
+                <div class="developer-info">
+                    <p>Created by <strong>Sathvik Bhaskar</strong></p>
+                    <div class="footer-socials">
+                        <a href="mailto:vodurisathvik@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
+                        <a href="https://www.linkedin.com/in/sathvik-bhaskar/" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                        <a href="https://github.com/SathvikBhaskar" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+                    </div>
+                </div>
+            </div>
         </footer>
 
         <script src="{{ url_for('static', filename='script.js') }}"></script>
