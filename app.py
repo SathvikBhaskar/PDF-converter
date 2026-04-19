@@ -194,6 +194,11 @@ def word_to_pdf():
     return render_template('word_to_pdf.html')
 
 
+@app.route('/ppt-to-pdf')
+def ppt_to_pdf():
+    return render_template('ppt_to_pdf.html')
+
+
 @app.route('/pdf-to-word')
 def pdf_to_word():
     return render_template('pdf_to_word.html')
@@ -322,6 +327,82 @@ def upload_file():
     except Exception as e:
         cleanup_file(docx_path)
         logger.error(f"Word to PDF error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/convert-ppt', methods=['POST'])
+@limit_required
+def convert_ppt_to_pdf():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file part'}), 400
+
+    file = request.files['file']
+
+    if file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+
+    if not file.filename.lower().endswith(('.ppt', '.pptx')):
+        return jsonify({'error': 'Invalid file type. Please upload a .ppt or .pptx file.'}), 400
+
+    input_name = safe_filename(file.filename)
+    ppt_path = os.path.join(app.config['UPLOAD_FOLDER'], input_name)
+    file.save(ppt_path)
+
+    try:
+        # 1. Use LibreOffice headless for PPT → PDF conversion (Linux/Render default)
+        result = subprocess.run(
+            ['soffice', '--headless', '--convert-to', 'pdf', '--outdir',
+             app.config['DOWNLOAD_FOLDER'], ppt_path],
+            capture_output=True, text=True, timeout=120
+        )
+
+        if result.returncode != 0:
+            logger.error(f"LibreOffice error: {result.stderr}")
+            return jsonify({'error': 'Conversion failed. Please try again.'}), 500
+
+        pdf_filename = os.path.splitext(input_name)[0] + '.pdf'
+        pdf_path = os.path.join(app.config['DOWNLOAD_FOLDER'], pdf_filename)
+
+        if not os.path.exists(pdf_path):
+            return jsonify({'error': 'Conversion produced no output.'}), 500
+
+        cleanup_file(ppt_path)
+        return jsonify({'success': True, 'download_url': f'/download/{pdf_filename}'})
+    except subprocess.TimeoutExpired:
+        cleanup_file(ppt_path)
+        return jsonify({'error': 'Conversion timed out. File may be too large.'}), 500
+    except FileNotFoundError:
+        # 2. Fallback to Windows COM (PowerPoint) if LibreOffice isn't installed locally
+        try:
+            import win32com.client
+            import pythoncom
+            pythoncom.CoInitialize()
+
+            powerpoint = win32com.client.Dispatch("PowerPoint.Application")
+            pdf_filename = os.path.splitext(input_name)[0] + '.pdf'
+            pdf_path = os.path.join(app.config['DOWNLOAD_FOLDER'], pdf_filename)
+            
+            # Open presentation without seeing app
+            presentation = powerpoint.Presentations.Open(ppt_path, WithWindow=False)
+            presentation.SaveAs(pdf_path, 32) # 32 is ppSaveAsPDF
+            presentation.Close()
+            powerpoint.Quit()
+
+            if not os.path.exists(pdf_path):
+                raise Exception("Conversion produced no output.")
+
+            cleanup_file(ppt_path)
+            return jsonify({'success': True, 'download_url': f'/download/{pdf_filename}'})
+        except ImportError:
+            cleanup_file(ppt_path)
+            return jsonify({'error': 'LibreOffice is not installed, and win32com fallback is unavailable.'}), 500
+        except Exception as fallback_e:
+            cleanup_file(ppt_path)
+            logger.error(f"Fallback PowerPoint COM error: {fallback_e}")
+            return jsonify({'error': f'LibreOffice missing, and fallback failed: {str(fallback_e)}'}), 500
+    except Exception as e:
+        cleanup_file(ppt_path)
+        logger.error(f"PPT to PDF error: {e}")
         return jsonify({'error': str(e)}), 500
 
 

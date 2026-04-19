@@ -97,6 +97,8 @@ document.addEventListener('DOMContentLoaded', () => {
             expectedExts = ['.jpg', '.jpeg', '.png'];
         } else if (isMdSource) {
             expectedExts = ['.md'];
+        } else if (type === 'ppt-to-pdf') {
+            expectedExts = ['.ppt', '.pptx'];
         }
 
         const fileName = file.name.toLowerCase();
@@ -236,6 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let endpoint = '/convert';
 
             if (type === 'pdf-to-word') endpoint = '/convert-to-word';
+            if (type === 'ppt-to-pdf') endpoint = '/convert-ppt';
             if (type === 'merge-pdfs') endpoint = '/merge';
             if (type === 'image-to-pdf') endpoint = '/images-to-pdf';
             if (type === 'pdf-to-images') endpoint = '/pdf-to-images';

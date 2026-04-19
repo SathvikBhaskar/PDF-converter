@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}PPT to PDF — EasyPDF{% endblock %}
+
+{% block content %}
+<div class="tool-page">
+    <div class="tool-header">
+        <div class="tool-header-icon" style="background: rgba(211, 47, 47, 0.1); color: #D32F2F;">
+            <i class="fas fa-file-powerpoint"></i>
+        </div>
+        <h1>PPT to PDF</h1>
+        <p>Convert your PowerPoint presentations to PDF format.</p>
+    </div>
+
+    <div class="upload-card">
+        <div class="upload-area" id="drop-zone">
+            <div class="icon-container"><i class="fas fa-cloud-upload-alt"></i></div>
+            <h3>Drag & Drop your PPT file here</h3>
+            <p>or</p>
+            <input type="file" id="file-input" accept=".ppt,.pptx" hidden>
+            <button class="btn-select" onclick="document.getElementById('file-input').click()">Select File</button>
+        </div>
+
+        <div class="file-info" id="file-info" style="display: none;">
+            <span><i class="fas fa-file-powerpoint"></i> <span id="file-name">presentation.pptx</span></span>
+            <i class="fas fa-times" id="remove-file"></i>
+        </div>
+
+        <button id="convert-btn" class="btn-convert" data-type="ppt-to-pdf" disabled>
+            <span>Convert to PDF</span>
+            <div class="loader" id="loader"></div>
+        </button>
+
+        <div id="result-area" class="result-area" style="display: none;">
+            <p><i class="fas fa-check-circle"></i> Conversion Successful!</p>
+            <a id="download-link" href="#" class="btn-download">
+                <i class="fas fa-download"></i> Download PDF
+            </a>
+        </div>
+
+        <div id="error-message" class="error-message" style="display: none;"></div>
+    </div>
+</div>
+{% endblock %}
