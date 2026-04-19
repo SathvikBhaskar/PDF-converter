@@ -1,9 +1,10 @@
 FROM python:3.11-slim
 
-# Install LibreOffice headless for DOCX → PDF conversion
+# Install LibreOffice headless for DOCX/PPT → PDF conversion
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \
         libreoffice-writer \
+        libreoffice-impress \
         libreoffice-common \
         fonts-dejavu \
         fonts-liberation \
