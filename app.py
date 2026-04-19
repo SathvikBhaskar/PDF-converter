@@ -278,6 +278,10 @@ def upload_file():
     file.save(docx_path)
 
     try:
+        import sys
+        if sys.platform == 'win32' and not os.environ.get('RENDER'):
+            raise FileNotFoundError("Force Windows fallback to docx2pdf")
+        
         # Use LibreOffice headless for DOCX → PDF conversion
         result = subprocess.run(
             ['soffice', '--headless', '--convert-to', 'pdf', '--outdir',
@@ -349,6 +353,10 @@ def convert_ppt_to_pdf():
     file.save(ppt_path)
 
     try:
+        import sys
+        if sys.platform == 'win32' and not os.environ.get('RENDER'):
+            raise FileNotFoundError("Force Windows fallback to win32com")
+
         # 1. Use LibreOffice headless for PPT → PDF conversion (Linux/Render default)
         result = subprocess.run(
             ['soffice', '--headless', '--convert-to', 'pdf', '--outdir',
