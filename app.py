@@ -282,12 +282,20 @@ def upload_file():
         if sys.platform == 'win32' and not os.environ.get('RENDER'):
             raise FileNotFoundError("Force Windows fallback to docx2pdf")
         
+        import tempfile
+        profile_dir = tempfile.mkdtemp(prefix="soffice_profile_")
+
         # Use LibreOffice headless for DOCX → PDF conversion
         result = subprocess.run(
-            ['soffice', '--headless', '--convert-to', 'pdf', '--outdir',
+            ['soffice', f'-env:UserInstallation=file://{profile_dir.replace(os.sep, "/")}', '--headless', '--convert-to', 'pdf', '--outdir',
              app.config['DOWNLOAD_FOLDER'], docx_path],
             capture_output=True, text=True, timeout=120
         )
+        
+        # Cleanup isolated profile
+        if os.path.exists(profile_dir):
+            import shutil
+            shutil.rmtree(profile_dir, ignore_errors=True)
 
         if result.returncode != 0:
             logger.error(f"LibreOffice error: {result.stderr}")
@@ -357,12 +365,20 @@ def convert_ppt_to_pdf():
         if sys.platform == 'win32' and not os.environ.get('RENDER'):
             raise FileNotFoundError("Force Windows fallback to win32com")
 
+        import tempfile
+        profile_dir = tempfile.mkdtemp(prefix="soffice_profile_")
+
         # 1. Use LibreOffice headless for PPT → PDF conversion (Linux/Render default)
         result = subprocess.run(
-            ['soffice', '--headless', '--convert-to', 'pdf', '--outdir',
+            ['soffice', f'-env:UserInstallation=file://{profile_dir.replace(os.sep, "/")}', '--headless', '--convert-to', 'pdf', '--outdir',
              app.config['DOWNLOAD_FOLDER'], ppt_path],
             capture_output=True, text=True, timeout=120
         )
+
+        # Cleanup isolated profile
+        if os.path.exists(profile_dir):
+            import shutil
+            shutil.rmtree(profile_dir, ignore_errors=True)
 
         if result.returncode != 0:
             logger.error(f"LibreOffice error: {result.stderr}")
