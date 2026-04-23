@@ -5,10 +5,13 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>{% block title %}EasyPDF{% endblock %}</title>
-        <meta name="description" content="Free online PDF tools — merge, split, compress, convert, rotate, watermark, and protect your PDFs.">
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23ff6b6b' /><stop offset='100%25' stop-color='%23c0392b' /></linearGradient><filter id='s'><feDropShadow dx='0' dy='4' stdDeviation='4' flood-color='%23c0392b' flood-opacity='0.4'/></filter></defs><rect x='10' y='10' width='80' height='80' rx='20' fill='url(%23g)' filter='url(%23s)'/><text x='50' y='63' font-family='Arial, sans-serif' font-weight='900' font-size='32' fill='white' text-anchor='middle'>PDF</text></svg>">
+        <meta name="description"
+                content="Free online PDF tools — merge, split, compress, convert, rotate, watermark, and protect your PDFs.">
+        <link rel="icon"
+                href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%23ff6b6b' /><stop offset='100%25' stop-color='%23c0392b' /></linearGradient><filter id='s'><feDropShadow dx='0' dy='4' stdDeviation='4' flood-color='%23c0392b' flood-opacity='0.4'/></filter></defs><rect x='10' y='10' width='80' height='80' rx='20' fill='url(%23g)' filter='url(%23s)'/><text x='50' y='63' font-family='Arial, sans-serif' font-weight='900' font-size='32' fill='white' text-anchor='middle'>PDF</text></svg>">
         <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+                rel="stylesheet">
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
         {% block extra_css %}{% endblock %}
         <script>
@@ -24,33 +27,64 @@
                 <a href="/" class="brand"><i class="fas fa-file-pdf"></i> EasyPDF</a>
                 <div class="nav-links">
                         <div class="nav-item dropdown">
-                                <span><i class="fas fa-exchange-alt"></i> Convert <i class="fas fa-chevron-down"></i></span>
+                                <span><i class="fas fa-exchange-alt"></i> Convert <i
+                                                class="fas fa-chevron-down"></i></span>
                                 <div class="dropdown-content">
-                                        <a href="/word-to-pdf" class="{{ 'active' if request.path == '/word-to-pdf' else '' }}"><i class="fas fa-file-word"></i> Word → PDF</a>
-                                        <a href="/ppt-to-pdf" class="{{ 'active' if request.path == '/ppt-to-pdf' else '' }}"><i class="fas fa-file-powerpoint"></i> PPT → PDF</a>
-                                        <a href="/pdf-to-word" class="{{ 'active' if request.path == '/pdf-to-word' else '' }}"><i class="fas fa-file-pdf"></i> PDF → Word</a>
-                                        <a href="/image-to-pdf" class="{{ 'active' if request.path == '/image-to-pdf' else '' }}"><i class="fas fa-images"></i> Image → PDF</a>
-                                        <a href="/md-to-pdf" class="{{ 'active' if request.path == '/md-to-pdf' else '' }}"><i class="fas fa-file-code"></i> MD → PDF</a>
-                                        <a href="/pdf-to-image" class="{{ 'active' if request.path == '/pdf-to-image' else '' }}"><i class="fas fa-file-image"></i> PDF → Image</a>
+                                        <a href="/word-to-pdf"
+                                                class="{{ 'active' if request.path == '/word-to-pdf' else '' }}"><i
+                                                        class="fas fa-file-word"></i> Word → PDF</a>
+                                        <a href="/ppt-to-pdf"
+                                                class="{{ 'active' if request.path == '/ppt-to-pdf' else '' }}"><i
+                                                        class="fas fa-file-powerpoint"></i> PPT → PDF</a>
+                                        <a href="/pdf-to-word"
+                                                class="{{ 'active' if request.path == '/pdf-to-word' else '' }}"><i
+                                                        class="fas fa-file-pdf"></i> PDF → Word</a>
+                                        <a href="/image-to-pdf"
+                                                class="{{ 'active' if request.path == '/image-to-pdf' else '' }}"><i
+                                                        class="fas fa-images"></i> Image → PDF</a>
+                                        <a href="/md-to-pdf"
+                                                class="{{ 'active' if request.path == '/md-to-pdf' else '' }}"><i
+                                                        class="fas fa-file-code"></i> MD → PDF</a>
+                                        <a href="/pdf-to-image"
+                                                class="{{ 'active' if request.path == '/pdf-to-image' else '' }}"><i
+                                                        class="fas fa-file-image"></i> PDF → Image</a>
                                 </div>
                         </div>
 
                         <div class="nav-item dropdown">
                                 <span><i class="fas fa-tools"></i> Tools <i class="fas fa-chevron-down"></i></span>
                                 <div class="dropdown-content">
-                                        <a href="/merge-pdfs" class="{{ 'active' if request.path == '/merge-pdfs' else '' }}"><i class="fas fa-layer-group"></i> Merge</a>
-                                        <a href="/organize-pdf" class="{{ 'active' if request.path == '/organize-pdf' else '' }}"><i class="fas fa-sort-amount-down"></i> Organize</a>
-                                        <a href="/split-pdf" class="{{ 'active' if request.path == '/split-pdf' else '' }}"><i class="fas fa-cut"></i> Split</a>
-                                        <a href="/rotate-pdf" class="{{ 'active' if request.path == '/rotate-pdf' else '' }}"><i class="fas fa-redo"></i> Rotate</a>
-                                        <a href="/compress-pdf" class="{{ 'active' if request.path == '/compress-pdf' else '' }}"><i class="fas fa-compress-arrows-alt"></i> Compress</a>
+                                        <a href="/merge-pdfs"
+                                                class="{{ 'active' if request.path == '/merge-pdfs' else '' }}"><i
+                                                        class="fas fa-layer-group"></i> Merge</a>
+                                        <a href="/organize-pdf"
+                                                class="{{ 'active' if request.path == '/organize-pdf' else '' }}"><i
+                                                        class="fas fa-sort-amount-down"></i> Organize</a>
+                                        <a href="/split-pdf"
+                                                class="{{ 'active' if request.path == '/split-pdf' else '' }}"><i
+                                                        class="fas fa-cut"></i> Split</a>
+                                        <a href="/rotate-pdf"
+                                                class="{{ 'active' if request.path == '/rotate-pdf' else '' }}"><i
+                                                        class="fas fa-redo"></i> Rotate</a>
+                                        <a href="/compress-pdf"
+                                                class="{{ 'active' if request.path == '/compress-pdf' else '' }}"><i
+                                                        class="fas fa-compress-arrows-alt"></i> Compress</a>
                                 </div>
                         </div>
 
                         <div class="nav-item dropdown">
-                                <span><i class="fas fa-shield-alt"></i> Security <i class="fas fa-chevron-down"></i></span>
+                                <span><i class="fas fa-shield-alt"></i> Security <i
+                                                class="fas fa-chevron-down"></i></span>
                                 <div class="dropdown-content">
-                                        <a href="/protect-pdf" class="{{ 'active' if request.path == '/protect-pdf' else '' }}"><i class="fas fa-lock"></i> Protect</a>
-                                        <a href="/watermark-pdf" class="{{ 'active' if request.path == '/watermark-pdf' else '' }}"><i class="fas fa-stamp"></i> Watermark</a>
+                                        <a href="/protect-pdf"
+                                                class="{{ 'active' if request.path == '/protect-pdf' else '' }}"><i
+                                                        class="fas fa-lock"></i> Protect</a>
+                                        <a href="/unlock-pdf"
+                                                class="{{ 'active' if request.path == '/unlock-pdf' else '' }}"><i
+                                                        class="fas fa-unlock"></i> Unlock</a>
+                                        <a href="/watermark-pdf"
+                                                class="{{ 'active' if request.path == '/watermark-pdf' else '' }}"><i
+                                                        class="fas fa-stamp"></i> Watermark</a>
                                 </div>
                         </div>
                 </div>
@@ -73,17 +107,20 @@
         {% block content %}{% endblock %}
 
         <footer>
-            <div class="footer-content">
-                <p>&copy; 2026 EasyPDF. All rights reserved.</p>
-                <div class="developer-info">
-                    <p>Created by <strong>Sathvik Bhaskar</strong></p>
-                    <div class="footer-socials">
-                        <a href="mailto:vodurisathvik@gmail.com" title="Email"><i class="fas fa-envelope"></i></a>
-                        <a href="https://www.linkedin.com/in/sathvik-bhaskar/" target="_blank" title="LinkedIn"><i class="fab fa-linkedin"></i></a>
-                        <a href="https://github.com/SathvikBhaskar" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
-                    </div>
+                <div class="footer-content">
+                        <p>&copy; 2026 EasyPDF. All rights reserved.</p>
+                        <div class="developer-info">
+                                <p>Created by <strong>Voduri Sathvik Bhaskar</strong></p>
+                                <div class="footer-socials">
+                                        <a href="mailto:vodurisathvik@gmail.com" title="Email"><i
+                                                        class="fas fa-envelope"></i></a>
+                                        <a href="https://www.linkedin.com/in/sathvik-bhaskar/" target="_blank"
+                                                title="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                                        <a href="https://github.com/SathvikBhaskar" target="_blank" title="GitHub"><i
+                                                        class="fab fa-github"></i></a>
+                                </div>
+                        </div>
                 </div>
-            </div>
         </footer>
 
         <script src="{{ url_for('static', filename='script.js') }}"></script>

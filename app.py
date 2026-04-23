@@ -234,6 +234,11 @@ def protect_pdf_page():
     return render_template('protect_pdf.html')
 
 
+@app.route('/unlock-pdf')
+def unlock_pdf_page():
+    return render_template('unlock_pdf.html')
+
+
 @app.route('/rotate-pdf')
 def rotate_pdf_page():
     return render_template('rotate_pdf.html')
@@ -748,6 +753,57 @@ def protect_pdf():
     except Exception as e:
         cleanup_file(input_path)
         logger.error(f"Protect error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/unlock', methods=['POST'])
+@limit_required
+def unlock_pdf():
+    if 'file' not in request.files:
+        return jsonify({'error': 'No file uploaded'}), 400
+
+    file = request.files['file']
+    password = request.form.get('password', '')
+
+    if not file or file.filename == '':
+        return jsonify({'error': 'No selected file'}), 400
+    if not password:
+        return jsonify({'error': 'Password is required to unlock the PDF'}), 400
+
+    input_name = safe_filename(file.filename)
+    input_path = os.path.join(app.config['UPLOAD_FOLDER'], input_name)
+    file.save(input_path)
+
+    try:
+        reader = PdfReader(input_path)
+
+        if not reader.is_encrypted:
+            cleanup_file(input_path)
+            return jsonify({'error': 'This PDF is not password-protected.'}), 400
+
+        decrypt_result = reader.decrypt(password)
+
+        if decrypt_result == 0:
+            cleanup_file(input_path)
+            return jsonify({'error': 'Incorrect password. Please try again.'}), 400
+
+        writer = PdfWriter()
+
+        for page in reader.pages:
+            writer.add_page(page)
+
+        unlocked_filename = f"unlocked_{uuid.uuid4().hex[:8]}.pdf"
+        unlocked_path = os.path.join(app.config['DOWNLOAD_FOLDER'], unlocked_filename)
+
+        with open(unlocked_path, "wb") as f:
+            writer.write(f)
+
+        cleanup_file(input_path)
+        return jsonify({'success': True, 'download_url': f'/download/{unlocked_filename}'})
+
+    except Exception as e:
+        cleanup_file(input_path)
+        logger.error(f"Unlock error: {e}")
         return jsonify({'error': str(e)}), 500
 
 

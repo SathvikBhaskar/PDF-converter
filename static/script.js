@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!convertBtn) return false;
 
         const type = convertBtn.dataset.type;
-        const isPdfSource = ['pdf-to-word', 'merge-pdfs', 'split-pdf', 'pdf-to-images', 'compress-pdf', 'protect-pdf', 'rotate-pdf', 'watermark-pdf', 'organize-pdf'].includes(type);
+        const isPdfSource = ['pdf-to-word', 'merge-pdfs', 'split-pdf', 'pdf-to-images', 'compress-pdf', 'protect-pdf', 'unlock-pdf', 'rotate-pdf', 'watermark-pdf', 'organize-pdf'].includes(type);
         const isImageSource = type === 'image-to-pdf';
         const isMdSource = type === 'md-to-pdf';
 
@@ -127,12 +127,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const isImageToPdf = type === 'image-to-pdf';
         const isSplit = type === 'split-pdf';
         const isProtect = type === 'protect-pdf';
+        const isUnlock = type === 'unlock-pdf';
         const isRotate = type === 'rotate-pdf';
         const isWatermark = type === 'watermark-pdf';
 
         const fileList = document.getElementById('file-list');
         const splitOptions = document.getElementById('split-options');
         const protectOptions = document.getElementById('protect-options');
+        const unlockOptions = document.getElementById('unlock-options');
         const rotateOptions = document.getElementById('rotate-options');
         const watermarkOptions = document.getElementById('watermark-options');
 
@@ -189,6 +191,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 if (isSplit && splitOptions) splitOptions.style.display = 'block';
                 if (isProtect && protectOptions) protectOptions.style.display = 'block';
+                if (isUnlock && unlockOptions) unlockOptions.style.display = 'block';
                 if (isRotate && rotateOptions) rotateOptions.style.display = 'block';
                 if (isWatermark && watermarkOptions) watermarkOptions.style.display = 'block';
 
@@ -208,6 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (fileInfo) fileInfo.style.display = 'none';
             if (splitOptions) splitOptions.style.display = 'none';
             if (protectOptions) protectOptions.style.display = 'none';
+            if (unlockOptions) unlockOptions.style.display = 'none';
             if (rotateOptions) rotateOptions.style.display = 'none';
             if (watermarkOptions) watermarkOptions.style.display = 'none';
 
@@ -245,6 +249,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (type === 'compress-pdf') endpoint = '/compress';
             if (type === 'protect-pdf') {
                 endpoint = '/protect';
+                formData.append('password', document.getElementById('password').value);
+            }
+            if (type === 'unlock-pdf') {
+                endpoint = '/unlock';
                 formData.append('password', document.getElementById('password').value);
             }
             if (type === 'rotate-pdf') {
@@ -305,6 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
             'pdf-to-images': 'Extract Images',
             'compress-pdf': 'Compress PDF',
             'protect-pdf': 'Protect PDF',
+            'unlock-pdf': 'Unlock PDF',
             'rotate-pdf': 'Rotate PDF',
             'watermark-pdf': 'Add Watermark',
             'md-to-pdf': 'Convert to PDF'
@@ -319,6 +328,7 @@ document.addEventListener('DOMContentLoaded', () => {
             'pdf-to-images': 'Extracting...',
             'compress-pdf': 'Compressing...',
             'protect-pdf': 'Protecting...',
+            'unlock-pdf': 'Unlocking...',
             'rotate-pdf': 'Rotating...',
             'watermark-pdf': 'Adding Watermark...',
             'md-to-pdf': 'Converting...'
