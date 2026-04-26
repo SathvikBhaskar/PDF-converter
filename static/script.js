@@ -128,6 +128,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const isSplit = type === 'split-pdf';
         const isProtect = type === 'protect-pdf';
         const isUnlock = type === 'unlock-pdf';
+        const isCompress = type === 'compress-pdf';
         const isRotate = type === 'rotate-pdf';
         const isWatermark = type === 'watermark-pdf';
 
@@ -135,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const splitOptions = document.getElementById('split-options');
         const protectOptions = document.getElementById('protect-options');
         const unlockOptions = document.getElementById('unlock-options');
+        const compressOptions = document.getElementById('compress-options');
         const rotateOptions = document.getElementById('rotate-options');
         const watermarkOptions = document.getElementById('watermark-options');
 
@@ -192,6 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isSplit && splitOptions) splitOptions.style.display = 'block';
                 if (isProtect && protectOptions) protectOptions.style.display = 'block';
                 if (isUnlock && unlockOptions) unlockOptions.style.display = 'block';
+                if (isCompress && compressOptions) compressOptions.style.display = 'block';
                 if (isRotate && rotateOptions) rotateOptions.style.display = 'block';
                 if (isWatermark && watermarkOptions) watermarkOptions.style.display = 'block';
 
@@ -212,8 +215,12 @@ document.addEventListener('DOMContentLoaded', () => {
             if (splitOptions) splitOptions.style.display = 'none';
             if (protectOptions) protectOptions.style.display = 'none';
             if (unlockOptions) unlockOptions.style.display = 'none';
+            if (compressOptions) compressOptions.style.display = 'none';
             if (rotateOptions) rotateOptions.style.display = 'none';
             if (watermarkOptions) watermarkOptions.style.display = 'none';
+
+            const compressStats = document.getElementById('compress-stats');
+            if (compressStats) compressStats.style.display = 'none';
 
             convertBtn.disabled = true;
             if (resultArea) resultArea.style.display = 'none';
@@ -246,7 +253,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (type === 'merge-pdfs') endpoint = '/merge';
             if (type === 'image-to-pdf') endpoint = '/images-to-pdf';
             if (type === 'pdf-to-images') endpoint = '/pdf-to-images';
-            if (type === 'compress-pdf') endpoint = '/compress';
+            if (type === 'compress-pdf') {
+                endpoint = '/compress';
+                const qualityEl = document.getElementById('compress-quality');
+                if (qualityEl) formData.append('quality', qualityEl.value);
+            }
             if (type === 'protect-pdf') {
                 endpoint = '/protect';
                 formData.append('password', document.getElementById('password').value);
@@ -287,7 +298,35 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = await response.json();
 
                 if (response.ok) {
-                    showSuccess(data.download_url);
+                    // Build download name from original filename
+                    let downloadName = '';
+                    const origName = currentFiles.length > 0 ? currentFiles[0].name : '';
+                    const baseName = origName.replace(/\.[^/.]+$/, '');
+
+                    const nameMap = {
+                        'word-to-pdf': baseName + '.pdf',
+                        'ppt-to-pdf': baseName + '.pdf',
+                        'pdf-to-word': baseName + '.docx',
+                        'md-to-pdf': baseName + '.pdf',
+                        'compress-pdf': origName,
+                        'protect-pdf': origName,
+                        'unlock-pdf': origName,
+                        'rotate-pdf': origName,
+                        'watermark-pdf': origName,
+                        'split-pdf': baseName + '_split.pdf',
+                        'merge-pdfs': 'merged.pdf',
+                        'image-to-pdf': 'images.pdf',
+                        'pdf-to-images': baseName + '_images.zip',
+                        'organize-pdf': origName,
+                    };
+                    downloadName = nameMap[type] || origName || '';
+
+                    showSuccess(data.download_url, downloadName);
+
+                    // Show compression stats if available
+                    if (data.original_size && data.compressed_size) {
+                        showCompressStats(data.original_size, data.compressed_size, data.reduction);
+                    }
                 } else {
                     showError(data.error || 'Operation failed. Please try again.');
                 }
@@ -347,11 +386,34 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function showSuccess(url) {
+    function showSuccess(url, downloadName) {
         if (resultArea && downloadLink) {
             resultArea.style.display = 'block';
-            downloadLink.href = url;
+            if (downloadName) {
+                downloadLink.href = url + '?name=' + encodeURIComponent(downloadName);
+                downloadLink.setAttribute('download', downloadName);
+            } else {
+                downloadLink.href = url;
+            }
         }
+    }
+
+    function showCompressStats(originalSize, compressedSize, reduction) {
+        const statsEl = document.getElementById('compress-stats');
+        if (!statsEl) return;
+
+        function formatSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        statsEl.innerHTML = `
+            <div class="stats-row"><span>Original:</span> <strong>${formatSize(originalSize)}</strong></div>
+            <div class="stats-row"><span>Compressed:</span> <strong>${formatSize(compressedSize)}</strong></div>
+            <div class="stats-row highlight"><span>Reduced by:</span> <strong>${reduction}%</strong></div>
+        `;
+        statsEl.style.display = 'block';
     }
 
     // --- Theme Toggle Logic ---

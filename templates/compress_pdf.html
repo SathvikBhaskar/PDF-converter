@@ -5,7 +5,7 @@
     <div class="tool-header">
         <div class="tool-header-icon" style="background: var(--blue-light); color: var(--blue);"><i class="fas fa-compress-arrows-alt"></i></div>
         <h1>Compress PDF</h1>
-        <p>Reduce the file size of your PDF without losing quality.</p>
+        <p>Reduce the file size of your PDF. Choose a compression level below.</p>
     </div>
     <div class="upload-card">
         <div class="upload-area" id="drop-zone">
@@ -19,15 +19,69 @@
             <span><i class="fas fa-file-alt"></i> <span id="file-name"></span></span>
             <i class="fas fa-times" id="remove-file"></i>
         </div>
+
+        <!-- Compression Quality Selector -->
+        <div class="options-section" id="compress-options" style="display: none;">
+            <label class="options-label"><i class="fas fa-sliders-h"></i> Compression Level</label>
+            <div class="quality-selector">
+                <label class="quality-option">
+                    <input type="radio" name="compress-quality" value="low">
+                    <div class="quality-card">
+                        <i class="fas fa-feather"></i>
+                        <strong>Low</strong>
+                        <small>Minimal reduction, best quality</small>
+                    </div>
+                </label>
+                <label class="quality-option">
+                    <input type="radio" name="compress-quality" value="recommended" checked>
+                    <div class="quality-card recommended">
+                        <i class="fas fa-star"></i>
+                        <strong>Recommended</strong>
+                        <small>Good balance of size & quality</small>
+                    </div>
+                </label>
+                <label class="quality-option">
+                    <input type="radio" name="compress-quality" value="high">
+                    <div class="quality-card">
+                        <i class="fas fa-bolt"></i>
+                        <strong>High</strong>
+                        <small>Significant size reduction</small>
+                    </div>
+                </label>
+                <label class="quality-option">
+                    <input type="radio" name="compress-quality" value="maximum">
+                    <div class="quality-card">
+                        <i class="fas fa-compress"></i>
+                        <strong>Maximum</strong>
+                        <small>Smallest file, reduced quality</small>
+                    </div>
+                </label>
+            </div>
+            <!-- Hidden select for JS to read -->
+            <select id="compress-quality" style="display:none;">
+                <option value="recommended" selected>recommended</option>
+            </select>
+        </div>
+
         <button id="convert-btn" class="btn-convert" data-type="compress-pdf" disabled>
             <span>Compress PDF</span>
             <div class="loader" id="loader"></div>
         </button>
         <div id="result-area" class="result-area" style="display: none;">
             <p><i class="fas fa-check-circle"></i> Compression Successful!</p>
-            <a id="download-link" href="#" class="btn-download"><i class="fas fa-download"></i> Download PDF</a>
+            <div id="compress-stats" class="compress-stats" style="display: none;"></div>
+            <a id="download-link" href="#" class="btn-download" download><i class="fas fa-download"></i> Download PDF</a>
         </div>
         <div id="error-message" class="error-message" style="display: none;"></div>
     </div>
 </div>
+
+<script>
+// Sync radio buttons to the hidden select element
+document.querySelectorAll('input[name="compress-quality"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.getElementById('compress-quality').value = this.value;
+    });
+});
+</script>
 {% endblock %}

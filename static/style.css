@@ -837,6 +837,141 @@ footer {
 }
 
 /* =========================================================================
+   COMPRESS PDF — Quality Selector & Stats
+   ========================================================================= */
+.options-section {
+    margin-top: 1rem;
+    margin-bottom: 0.5rem;
+    animation: slideUp 0.3s ease;
+}
+
+.options-label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.88rem;
+    color: var(--text-primary);
+    margin-bottom: 0.75rem;
+}
+
+.options-label i {
+    margin-right: 4px;
+    color: var(--text-secondary);
+}
+
+.quality-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+}
+
+.quality-option {
+    cursor: pointer;
+}
+
+.quality-option input[type="radio"] {
+    display: none;
+}
+
+.quality-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 1rem 0.5rem;
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--bg-secondary);
+    transition: var(--transition);
+    text-align: center;
+}
+
+.quality-card i {
+    font-size: 1.2rem;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+}
+
+.quality-card strong {
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.quality-card small {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.3;
+}
+
+.quality-option:hover .quality-card {
+    border-color: var(--blue);
+    background: var(--blue-light);
+}
+
+.quality-option input[type="radio"]:checked + .quality-card {
+    border-color: var(--blue);
+    background: var(--blue-light);
+    box-shadow: 0 0 0 3px rgba(61, 125, 246, 0.15);
+}
+
+.quality-option input[type="radio"]:checked + .quality-card i {
+    color: var(--blue);
+}
+
+.quality-card.recommended {
+    border-color: var(--blue);
+    background: var(--blue-light);
+}
+
+.quality-card.recommended::after {
+    content: '★ Best';
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--blue);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.compress-stats {
+    margin: 1rem 0;
+    padding: 1rem;
+    background: rgba(29, 155, 80, 0.05);
+    border-radius: var(--radius);
+    border: 1px solid rgba(29, 155, 80, 0.15);
+}
+
+.stats-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 0.88rem;
+    color: var(--text-secondary);
+}
+
+.stats-row strong {
+    color: var(--text-primary);
+}
+
+.stats-row.highlight {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(29, 155, 80, 0.15);
+    font-weight: 600;
+    color: var(--green);
+}
+
+.stats-row.highlight strong {
+    color: var(--green);
+    font-size: 1.05rem;
+}
+
+@media (max-width: 480px) {
+    .quality-selector {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* =========================================================================
    BACKGROUND ANIMATION (subtle)
    ========================================================================= */
 .background-animation {

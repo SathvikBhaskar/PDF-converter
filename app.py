@@ -685,28 +685,70 @@ def compress_pdf():
     if not file or file.filename == '':
         return jsonify({'error': 'No selected file'}), 400
 
+    quality = request.form.get('quality', 'recommended')
+
+    quality_settings = {
+        'low':         {'dpi': 200, 'image_quality': 90},
+        'recommended': {'dpi': 150, 'image_quality': 75},
+        'high':        {'dpi': 100, 'image_quality': 55},
+        'maximum':     {'dpi': 72,  'image_quality': 35},
+    }
+    settings = quality_settings.get(quality, quality_settings['recommended'])
+
     input_name = safe_filename(file.filename)
     input_path = os.path.join(app.config['UPLOAD_FOLDER'], input_name)
     file.save(input_path)
 
     try:
-        reader = PdfReader(input_path)
-        writer = PdfWriter()
-
-        for page in reader.pages:
-            writer.add_page(page)
-
-        for page in writer.pages:
-            page.compress_content_streams()
-
+        original_size = os.path.getsize(input_path)
         compress_filename = f"compressed_{uuid.uuid4().hex[:8]}.pdf"
         compress_path = os.path.join(app.config['DOWNLOAD_FOLDER'], compress_filename)
 
-        with open(compress_path, "wb") as f:
-            writer.write(f)
+        # --- Method 1: Structure-preserving (garbage collection + deflation) ---
+        doc = fitz.open(input_path)
+        doc.save(compress_path, garbage=4, deflate=True, clean=True)
+        doc.close()
+        structure_size = os.path.getsize(compress_path)
+
+        # --- Method 2: Re-render pages at target DPI (for recommended+) ---
+        if quality != 'low':
+            render_path = compress_path + '.render'
+            doc = fitz.open(input_path)
+            new_doc = fitz.open()
+
+            for page in doc:
+                rect = page.rect
+                mat = fitz.Matrix(settings['dpi'] / 72, settings['dpi'] / 72)
+                pix = page.get_pixmap(matrix=mat, alpha=False)
+                img_data = pix.tobytes("jpeg", jpg_quality=settings['image_quality'])
+                new_page = new_doc.new_page(width=rect.width, height=rect.height)
+                new_page.insert_image(rect, stream=img_data)
+
+            new_doc.save(render_path, garbage=4, deflate=True)
+            render_size = os.path.getsize(render_path)
+            new_doc.close()
+            doc.close()
+
+            # Use whichever method produced a smaller file
+            if render_size < structure_size:
+                os.replace(render_path, compress_path)
+                compressed_size = render_size
+            else:
+                cleanup_file(render_path)
+                compressed_size = structure_size
+        else:
+            compressed_size = structure_size
+
+        reduction = round((1 - compressed_size / original_size) * 100, 1) if original_size > 0 else 0
 
         cleanup_file(input_path)
-        return jsonify({'success': True, 'download_url': f'/download/{compress_filename}'})
+        return jsonify({
+            'success': True,
+            'download_url': f'/download/{compress_filename}',
+            'original_size': original_size,
+            'compressed_size': compressed_size,
+            'reduction': reduction
+        })
 
     except Exception as e:
         cleanup_file(input_path)
@@ -1037,15 +1079,19 @@ def download_file(filename):
     if not os.path.exists(file_path):
         abort(404)
 
-    # Give the file a human-readable download name
-    ext = os.path.splitext(filename)[1]  # e.g. .pdf, .docx, .zip
-    friendly_names = {
-        '.pdf': 'EasyPDF_converted.pdf',
-        '.docx': 'EasyPDF_converted.docx',
-        '.zip': 'EasyPDF_images.zip',
-        '.png': 'EasyPDF_image.png',
-    }
-    download_name = friendly_names.get(ext, f'EasyPDF_file{ext}')
+    # Use the original filename if provided via query param
+    custom_name = request.args.get('name')
+    if custom_name:
+        download_name = custom_name
+    else:
+        ext = os.path.splitext(filename)[1]
+        friendly_names = {
+            '.pdf': 'EasyPDF_converted.pdf',
+            '.docx': 'EasyPDF_converted.docx',
+            '.zip': 'EasyPDF_images.zip',
+            '.png': 'EasyPDF_image.png',
+        }
+        download_name = friendly_names.get(ext, f'EasyPDF_file{ext}')
 
     response = send_file(file_path, as_attachment=True, download_name=download_name)
 
