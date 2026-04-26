@@ -32,4 +32,4 @@ RUN mkdir -p /tmp/easypdf_uploads /tmp/easypdf_downloads
 EXPOSE 8080
 
 # Run with gunicorn (4 workers, 120s timeout for large file conversions)
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "4", "--timeout", "120", "app:app"]
+CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "180", "app:app"]

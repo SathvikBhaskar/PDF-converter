@@ -408,10 +408,19 @@ document.addEventListener('DOMContentLoaded', () => {
             return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
         }
 
+        let reductionHtml;
+        if (reduction <= 0) {
+            reductionHtml = `<div class="stats-row" style="color:var(--text-muted);margin-top:6px;padding-top:8px;border-top:1px solid var(--border-color);">
+                <span>This PDF is already well-optimized. Try <strong>High</strong> or <strong>Maximum</strong> for more compression.</span>
+            </div>`;
+        } else {
+            reductionHtml = `<div class="stats-row highlight"><span>Reduced by:</span> <strong>${reduction}%</strong></div>`;
+        }
+
         statsEl.innerHTML = `
             <div class="stats-row"><span>Original:</span> <strong>${formatSize(originalSize)}</strong></div>
             <div class="stats-row"><span>Compressed:</span> <strong>${formatSize(compressedSize)}</strong></div>
-            <div class="stats-row highlight"><span>Reduced by:</span> <strong>${reduction}%</strong></div>
+            ${reductionHtml}
         `;
         statsEl.style.display = 'block';
     }

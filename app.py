@@ -704,42 +704,51 @@ def compress_pdf():
         compress_filename = f"compressed_{uuid.uuid4().hex[:8]}.pdf"
         compress_path = os.path.join(app.config['DOWNLOAD_FOLDER'], compress_filename)
 
-        # --- Method 1: Structure-preserving (garbage collection + deflation) ---
+        # --- Method 1: Structure-preserving (fast — garbage collection + deflation) ---
         doc = fitz.open(input_path)
+        page_count = len(doc)
         doc.save(compress_path, garbage=4, deflate=True, clean=True)
         doc.close()
-        structure_size = os.path.getsize(compress_path)
+        compressed_size = os.path.getsize(compress_path)
 
-        # --- Method 2: Re-render pages at target DPI (for recommended+) ---
-        if quality != 'low':
+        # --- Method 2: Re-render pages (slow — only for high/maximum, max 30 pages) ---
+        if quality in ('high', 'maximum') and page_count <= 30:
             render_path = compress_path + '.render'
-            doc = fitz.open(input_path)
-            new_doc = fitz.open()
+            try:
+                doc = fitz.open(input_path)
+                new_doc = fitz.open()
 
-            for page in doc:
-                rect = page.rect
-                mat = fitz.Matrix(settings['dpi'] / 72, settings['dpi'] / 72)
-                pix = page.get_pixmap(matrix=mat, alpha=False)
-                img_data = pix.tobytes("jpeg", jpg_quality=settings['image_quality'])
-                new_page = new_doc.new_page(width=rect.width, height=rect.height)
-                new_page.insert_image(rect, stream=img_data)
+                for page in doc:
+                    rect = page.rect
+                    mat = fitz.Matrix(settings['dpi'] / 72, settings['dpi'] / 72)
+                    pix = page.get_pixmap(matrix=mat, alpha=False)
+                    img_data = pix.tobytes("jpeg", jpg_quality=settings['image_quality'])
+                    new_page = new_doc.new_page(width=rect.width, height=rect.height)
+                    new_page.insert_image(rect, stream=img_data)
 
-            new_doc.save(render_path, garbage=4, deflate=True)
-            render_size = os.path.getsize(render_path)
-            new_doc.close()
-            doc.close()
+                new_doc.save(render_path, garbage=4, deflate=True)
+                render_size = os.path.getsize(render_path)
+                new_doc.close()
+                doc.close()
 
-            # Use whichever method produced a smaller file
-            if render_size < structure_size:
-                os.replace(render_path, compress_path)
-                compressed_size = render_size
-            else:
-                cleanup_file(render_path)
-                compressed_size = structure_size
+                # Use whichever method produced a smaller file
+                if render_size < compressed_size:
+                    os.replace(render_path, compress_path)
+                    compressed_size = render_size
+                else:
+                    cleanup_file(render_path)
+            except Exception as re_err:
+                logger.warning(f"Re-render compression skipped: {re_err}")
+                cleanup_file(render_path) if os.path.exists(render_path) else None
+
+        # If compression made the file LARGER, fall back to original
+        if compressed_size >= original_size:
+            import shutil
+            shutil.copy2(input_path, compress_path)
+            compressed_size = original_size
+            reduction = 0
         else:
-            compressed_size = structure_size
-
-        reduction = round((1 - compressed_size / original_size) * 100, 1) if original_size > 0 else 0
+            reduction = round((1 - compressed_size / original_size) * 100, 1)
 
         cleanup_file(input_path)
         return jsonify({
