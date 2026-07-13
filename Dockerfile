@@ -31,5 +31,5 @@ RUN mkdir -p /tmp/easypdf_uploads /tmp/easypdf_downloads
 # Expose port
 EXPOSE 8080
 
-# Run with gunicorn (4 workers, 120s timeout for large file conversions)
-CMD ["gunicorn", "--bind", "0.0.0.0:8080", "--workers", "2", "--timeout", "180", "app:app"]
+# Run with gunicorn (1 worker, 120s timeout for large file conversions, dynamic port for Render)
+CMD gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --timeout 180 app:app

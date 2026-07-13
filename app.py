@@ -711,8 +711,9 @@ def compress_pdf():
         doc.close()
         compressed_size = os.path.getsize(compress_path)
 
-        # --- Method 2: Re-render pages (slow — only for high/maximum, max 30 pages) ---
-        if quality in ('high', 'maximum') and page_count <= 30:
+        # --- Method 2: Re-render pages at target DPI (for recommended/high/maximum) ---
+        max_pages = 50 if quality == 'recommended' else 30
+        if quality != 'low' and page_count <= max_pages:
             render_path = compress_path + '.render'
             try:
                 doc = fitz.open(input_path)
@@ -739,7 +740,8 @@ def compress_pdf():
                     cleanup_file(render_path)
             except Exception as re_err:
                 logger.warning(f"Re-render compression skipped: {re_err}")
-                cleanup_file(render_path) if os.path.exists(render_path) else None
+                if os.path.exists(render_path):
+                    cleanup_file(render_path)
 
         # If compression made the file LARGER, fall back to original
         if compressed_size >= original_size:
