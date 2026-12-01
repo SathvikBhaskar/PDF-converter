@@ -60,4 +60,4 @@ Navigate to `http://localhost:8080` (Default Port: 8080)
 
 ---
 **Developed by [Voduri Sathvik Bhaskar](https://github.com/SathvikBhaskar)**  
-[Email](mailto:sathvikbhaskar2005@gmail.com) | [LinkedIn](https://www.linkedin.com/in/sathvik-bhaskar-36573631a/) | [GitHub](https://github.com/SathvikBhaskar)
+[Email](mailto:vodurisathvik@gmail.com) | [LinkedIn](https://www.linkedin.com/in/sathvik-bhaskar/) | [GitHub](https://github.com/SathvikBhaskar)
