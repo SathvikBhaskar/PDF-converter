@@ -1,6 +1,12 @@
 # EasyPDF
 
-A Flask web app for organizing and converting PDF files. Preview a document page by page, drag pages into a new order, remove what you don't need, and download the result. The organizer has a built-in three-page sample, so you can try it without supplying a file.
+A Flask web app for organizing and converting PDF files. Preview a document page by page, drag pages into a new order, remove what you don't need, and download the result.
+
+## Try it online
+
+[Open the live PDF organizer](https://easypdf-app.onrender.com/organize-pdf) and click **Try sample PDF**. The app loads three sample pages, so you don’t need to upload a file or sign in. Drag page 3 before page 1, remove page 2, then click **Download organized PDF**. The output should contain pages 3 and 1, in that order.
+
+[Browse all EasyPDF tools](https://easypdf-app.onrender.com/)
 
 ![EasyPDF organizer: preview the sample, move page 3, remove page 2, and download](docs/organizer-demo.gif)
 
@@ -15,7 +21,7 @@ docker build -t easypdf .
 docker run --rm -p 127.0.0.1:8080:8080 easypdf
 ```
 
-Open [Organize PDF](http://127.0.0.1:8080/organize-pdf), then select **Try sample PDF**. Drag page 3 before page 1, remove page 2, and click **Download organized PDF**. The exported document should contain page 3 followed by page 1. Arrow buttons work with the keyboard and on touch screens. No Google account is needed.
+Once the container is running, paste `http://127.0.0.1:8080/organize-pdf` into your browser. That address works only on the machine running EasyPDF. For the hosted version, use the live link above.
 
 <details>
 <summary>Run without Docker</summary>
@@ -51,6 +57,6 @@ python -m unittest -v
 
 The tests use synthetic documents and a temporary SQLite database. They cover app startup routes, image previews, the contents and ordering of the exported PDF, invalid input, page count, and the guest limit. A Chromium smoke check against Gunicorn verified drag-and-drop, keyboard controls and the downloaded page order. Synthetic DOCX and PPTX conversions passed with LibreOffice. The container recipe was reviewed; the image itself was not built in the verification environment.
 
-**Deployment boundary:** This is a local portfolio demo. Use synthetic documents when sharing a demo. Public hosting, Google sign-in and multi-user file isolation have not been verified.
+**Demo scope:** Use the built-in sample or synthetic documents on the hosted demo. The live organizer page and sample were checked on Render; the export workflow was verified locally. Google sign-in and multi-user file isolation were not verified.
 
 [MIT license](LICENSE)
