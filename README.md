@@ -1,63 +1,56 @@
-# EasyPDF - Premium PDF Converter
+# EasyPDF
 
-A robust, local and cloud-ready web application for converting, editing, and managing PDF documents. Now featuring a modern glassmorphism UI, dark mode support, and advanced page organization tools.
+A Flask web app for organizing and converting PDF files. Preview a document page by page, drag pages into a new order, remove what you don't need, and download the result. The organizer has a built-in three-page sample, so you can try it without supplying a file.
 
-## 🚀 Features
+![EasyPDF organizer: preview the sample, move page 3, remove page 2, and download](docs/organizer-demo.gif)
 
-### Latest Updates 🌟
-- **PPT to PDF**: Convert `.ppt` and `.pptx` presentations to PDF with high-fidelity formatting (LibreOffice powered).
-- **Organize Pages**: Visual drag-and-drop interface to reorder, delete, or rearrange PDF pages.
-- **Markdown to PDF**: Convert `.md` files to professionally formatted PDFs.
-- **Dark Mode**: Fully supported dark theme with persistent preference saving.
-- **UI Overhaul**: Premium glassmorphism design, horizontal processing grids, and smooth animations.
+## Run locally
 
-### Core Features
-- **Word to PDF**: Convert `.docx` files to `.pdf`.
-- **PDF to Word**: Convert `.pdf` files back to editable `.docx` documents.
-- **Merge PDFs**: Combine multiple PDF documents into a single file.
-- **Split PDF**: Extract specific pages or ranges from a PDF.
-- **Image to PDF**: Convert JPG, JPEG, and PNG images to PDF.
-- **PDF to Image**: Extract high-quality PNG images from PDF pages.
-- **PDF Protection**: Secure documents with password encryption.
-- **Unlock PDF**: Remove password protection from encrypted PDF files.
-- **Watermark PDF**: Add custom text overlays to documents.
+The Docker image includes LibreOffice for Word and PowerPoint conversion.
 
-## 🛠️ Installation & Usage
-
-### 1. Clone the repository
-```bash
+```sh
 git clone https://github.com/SathvikBhaskar/PDF-converter.git
 cd PDF-converter
+docker build -t easypdf .
+docker run --rm -p 127.0.0.1:8080:8080 easypdf
 ```
 
-### 2. Install Dependencies
-Ensure you have Python 3.11+ installed. Use the following command to install required modules:
-```bash
-python -m pip install flask docx2pdf pdf2docx PyMuPDF pypdf pillow markdown xhtml2pdf Authlib requests python-dotenv
-```
+Open [Organize PDF](http://127.0.0.1:8080/organize-pdf), then select **Try sample PDF**. Drag page 3 before page 1, remove page 2, and click **Download organized PDF**. The exported document should contain page 3 followed by page 1. Arrow buttons work with the keyboard and on touch screens. No Google account is needed.
 
-### 3. System Requirements (LibreOffice)
-For **Word/PPT to PDF** conversion on Linux (Render) and for reliable local conversion, **LibreOffice** is required:
-- **Windows**: Install [LibreOffice](https://www.libreoffice.org/download/download/) to enable background conversion.
-- **Linux/Docker**: Handled automatically by the `Dockerfile` (includes `libreoffice-writer` and `libreoffice-impress`).
+<details>
+<summary>Run without Docker</summary>
 
-### 4. Run the Application
-```bash
+```sh
+python -m venv .venv
+# Linux/macOS: source .venv/bin/activate
+# Windows PowerShell: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-### 5. Open in Browser
-Navigate to `http://localhost:8080` (Default Port: 8080)
+Use Python 3.12 to match the verification environment. Install LibreOffice separately for Office conversion on Linux; the organizer does not need it. The development server listens on loopback by default.
 
-## 🆚 Version History
+</details>
 
-| Feature | v1-v6 | v7 | v8 (Current) |
-|---------|-------|----|--------------|
-| **Formate** | Word/Image/PDF | +MD to PDF | **+PPT to PDF** |
-| **Tools** | Basic Split/Merge | +Organize Pages | **+Stability Fixes** |
-| **Design** | Basic | Premium Glass | **+Custom SVG Branding** |
-| **Port** | 5000 | 5000 | **8080 (Prod Ready)** |
+## What it does
 
----
-**Developed by [Voduri Sathvik Bhaskar](https://github.com/SathvikBhaskar)**  
-[Email](mailto:vodurisathvik@gmail.com) | [LinkedIn](https://www.linkedin.com/in/sathvik-bhaskar/) | [GitHub](https://github.com/SathvikBhaskar)
+| Workflow | Stack |
+| --- | --- |
+| Preview, reorder and remove PDF pages | PyMuPDF, Flask, vanilla JavaScript |
+| Merge, split, rotate, compress, watermark and handle password-protected PDFs | pypdf and PyMuPDF |
+| Convert Word, PowerPoint, images and Markdown to PDF | LibreOffice, Pillow and xhtml2pdf |
+| Convert PDF to Word | pdf2docx |
+
+The organizer takes a PDF in each of its two requests: first to render bounded thumbnails, then to export the original pages in the requested order. This avoids keeping a staged upload on disk between requests. Other tools can write to temporary folders. The app caps the request body at 16 MiB; the organizer accepts unencrypted PDFs with up to 50 pages. Guest requests count toward a daily limit, including both organizer steps.
+
+## Verification
+
+```sh
+python -m unittest -v
+```
+
+The tests use synthetic documents and a temporary SQLite database. They cover app startup routes, image previews, the contents and ordering of the exported PDF, invalid input, page count, and the guest limit. A Chromium smoke check against Gunicorn verified drag-and-drop, keyboard controls and the downloaded page order. Synthetic DOCX and PPTX conversions passed with LibreOffice. The container recipe was reviewed; the image itself was not built in the verification environment.
+
+**Deployment boundary:** This is a local portfolio demo. Use synthetic documents when sharing a demo. Public hosting, Google sign-in and multi-user file isolation have not been verified.
+
+[MIT license](LICENSE)

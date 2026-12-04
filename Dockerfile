@@ -23,7 +23,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy app code
-COPY . .
+COPY app.py database.py ./
+COPY static/ ./static/
+COPY templates/ ./templates/
 
 # Create temp directories
 RUN mkdir -p /tmp/easypdf_uploads /tmp/easypdf_downloads
@@ -31,5 +33,5 @@ RUN mkdir -p /tmp/easypdf_uploads /tmp/easypdf_downloads
 # Expose port
 EXPOSE 8080
 
-# Run with gunicorn (1 worker, 120s timeout for large file conversions, dynamic port for Render)
-CMD gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --timeout 180 app:app
+# Preserve the optional platform port and forward signals to Gunicorn.
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --timeout 180 app:app"]

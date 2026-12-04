@@ -5,7 +5,7 @@ import logging
 import subprocess
 import tempfile
 from flask import Flask, render_template, request, send_file, abort, jsonify, session, redirect, url_for
-import fitz  # PyMuPDF
+import pymupdf as fitz
 import zipfile
 from pypdf import PdfReader, PdfWriter
 import markdown
@@ -1012,72 +1012,87 @@ def convert_md_to_pdf():
 # Organize PDF (two-step: upload thumbnails, then save reorder)
 # ---------------------------------------------------------------------------
 
+MAX_ORGANIZER_PAGES = 50
+
+
+def open_organizer_pdf():
+    upload = request.files.get('file')
+    if not upload or not upload.filename.lower().endswith('.pdf'):
+        raise ValueError('Choose a PDF file.')
+    try:
+        doc = fitz.open(stream=upload.read(), filetype='pdf')
+    except (RuntimeError, ValueError) as exc:
+        raise ValueError('This file could not be read as a PDF.') from exc
+    if not doc.is_pdf or doc.needs_pass or not 1 <= len(doc) <= MAX_ORGANIZER_PAGES:
+        doc.close()
+        raise ValueError(f'Choose an unencrypted PDF with 1 to {MAX_ORGANIZER_PAGES} pages.')
+    return doc
+
+
+@app.route('/organize-sample')
+def organize_sample():
+    """Return a synthetic, three-page PDF for trying the organizer."""
+    with fitz.open() as doc:
+        for number, label, color in (
+            (1, 'Cover', (0.18, 0.30, 0.70)),
+            (2, 'Notes', (0.49, 0.27, 0.66)),
+            (3, 'Summary', (0.06, 0.49, 0.42)),
+        ):
+            page = doc.new_page(width=360, height=450)
+            page.draw_rect(fitz.Rect(0, 0, 360, 140), fill=color, color=None)
+            page.insert_text((30, 62), f'PAGE {number}', fontsize=17, color=(1, 1, 1))
+            page.insert_text((30, 107), label, fontsize=33, color=(1, 1, 1))
+            page.insert_text((30, 185), 'EasyPDF organizer sample', fontsize=17)
+            page.insert_text((30, 218), 'Synthetic content for the demo.', fontsize=13)
+        payload = doc.tobytes()
+    return send_file(BytesIO(payload), mimetype='application/pdf', download_name='EasyPDF-sample.pdf')
+
+
 @app.route('/organize-upload', methods=['POST'])
 @limit_required
 def organize_upload():
-    if 'file' not in request.files:
-        return jsonify({'error': 'No file uploaded'}), 400
-
-    file = request.files['file']
-    if not file or file.filename == '':
-        return jsonify({'error': 'No selected file'}), 400
-
-    input_name = safe_filename(file.filename)
-    input_path = os.path.join(app.config['UPLOAD_FOLDER'], input_name)
-    file.save(input_path)
-
     try:
-        doc = fitz.open(input_path)
-        pages = []
-
-        for page_num in range(len(doc)):
-            page = doc.load_page(page_num)
-            pix = page.get_pixmap(matrix=fitz.Matrix(0.2, 0.2))
-            img_data = pix.tobytes("png")
-            pages.append(base64.b64encode(img_data).decode('utf-8'))
-
-        doc.close()
-
-        return jsonify({'pages': pages, 'filename': input_name})
-
-    except Exception as e:
-        cleanup_file(input_path)
-        logger.error(f"Organize upload error: {e}")
-        return jsonify({'error': str(e)}), 500
+        with open_organizer_pdf() as doc:
+            pages = []
+            for page in doc:
+                rect = page.rect
+                scale = min(160 / max(rect.width, 1), 200 / max(rect.height, 1))
+                pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+                pages.append(base64.b64encode(pix.tobytes('png')).decode('ascii'))
+        return jsonify({'pages': pages})
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
+    except RuntimeError:
+        logger.exception('Could not render organizer thumbnails')
+        return jsonify({'error': 'Could not render this PDF.'}), 422
 
 
 @app.route('/organize-save', methods=['POST'])
 @limit_required
 def organize_save():
     try:
-        data = request.json
-        filename = data.get('filename')
-        order = data.get('order')
-
-        if not filename or not order:
-            return jsonify({'error': 'Missing data'}), 400
-
-        input_path = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-
-        doc = fitz.open(input_path)
-        new_doc = fitz.open()
-
-        for page_idx in order:
-            new_doc.insert_pdf(doc, from_page=page_idx, to_page=page_idx)
-
-        output_filename = f"organized_{uuid.uuid4().hex[:8]}.pdf"
-        output_path = os.path.join(app.config['DOWNLOAD_FOLDER'], output_filename)
-
-        new_doc.save(output_path)
-        doc.close()
-        new_doc.close()
-
-        cleanup_file(input_path)
-        return jsonify({'success': True, 'download_url': f'/download/{output_filename}'})
-
-    except Exception as e:
-        logger.error(f"Organize save error: {e}")
-        return jsonify({'error': str(e)}), 500
+        order = request.form.getlist('order', type=int)
+        if not order or len(order) != len(request.form.getlist('order')):
+            return jsonify({'error': 'Select at least one page to keep.'}), 400
+        with open_organizer_pdf() as doc, fitz.open() as output:
+            if len(order) > len(doc) or len(set(order)) != len(order) or any(
+                i < 0 or i >= len(doc) for i in order
+            ):
+                return jsonify({'error': 'Invalid page order.'}), 400
+            for index in order:
+                output.insert_pdf(doc, from_page=index, to_page=index)
+            payload = output.tobytes(garbage=3, deflate=True)
+        response = send_file(
+            BytesIO(payload), mimetype='application/pdf',
+            as_attachment=True, download_name='EasyPDF-organized.pdf',
+        )
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except ValueError as exc:
+        return jsonify({'error': str(exc)}), 400
+    except RuntimeError:
+        logger.exception('Could not export organized PDF')
+        return jsonify({'error': 'Could not export this PDF.'}), 422
 
 
 # ---------------------------------------------------------------------------
@@ -1124,4 +1139,4 @@ def health():
 # Entry Point
 # ---------------------------------------------------------------------------
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=int(os.environ.get('PORT', 8080)))
+    app.run(host='127.0.0.1', port=int(os.environ.get('PORT', 8080)))

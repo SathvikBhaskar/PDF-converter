@@ -1,9 +1,12 @@
 venv/
+.venv/
 uploads/
 downloads/
 *.db
+*.db-*
 .git/
 .env
+.env.*
 __pycache__/
 *.pyc
 debug_watermark.py
